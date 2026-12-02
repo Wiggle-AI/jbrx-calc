@@ -229,8 +229,8 @@ body{padding-top:calc(16px + env(safe-area-inset-top,0px))!important}
   function refit(){window.dispatchEvent(new Event("resize"))}
   // Hail Mary: folded by default, says only "More" while folded
   function hm(open){g("hmbody").hidden=!open;g("hmtog").style.display=open?"none":"";g("hmtog").setAttribute("aria-expanded",open?"true":"false");st.hm=!!open;save();refit()}
-  g("hmtog").addEventListener("click",function(){hm(true)});
-  g("hmfold").addEventListener("click",function(){hm(false)});
+  g("hmtog").addEventListener("click",function(){hm(true);window.__codraw&&window.__codraw()});
+  g("hmfold").addEventListener("click",function(){hm(false);window.__codraw&&window.__codraw()});
   hm(!!st.hm);
   // Costco rewards: only when the Costco button at the top is on (non-Costco customers never see them). Then, under the SRP: tick Shop Card 10%, Executive 2%, Costco Citi card 2%. Net after Costco shows once any box is ticked.
   // All of it comes back to them after install; prices and payments don't change.
@@ -240,12 +240,16 @@ body{padding-top:calc(16px + env(safe-area-inset-top,0px))!important}
   function parts(p){var v=p==null?0:p;return {card:st.sc?r2(v*0.10):0,ex:st.ex?r2(v*0.02):0,ci:st.ci?r2(v*0.02):0}}
   function draw(){g("shop").checked=!!st.sc;g("exec").checked=!!st.ex;g("citi").checked=!!st.ci;
     g("costco").setAttribute("aria-pressed",st.co?"true":"false");g("co2").hidden=!st.co;
-    var any=!!(st.co&&(st.sc||st.ex||st.ci)),a=parts(last[0]),b=parts(last[1]),dash="\u2014";
+    // The checkboxes sit under whichever price is the one on the table: the Hail Mary when it is open, otherwise the SRP (Richard, Dec 2).
+    var hmOpen=!g("hmbody").hidden,host=hmOpen?g("t3"):g("t2"),blk=g("co2");if(blk.previousElementSibling!==host)host.parentNode.insertBefore(blk,host.nextSibling);
+    var base=hmOpen?last[1]:last[0];
+    var any=!!(st.co&&(st.sc||st.ex||st.ci)),a=parts(base),b=parts(last[1]),dash="\u2014";
     g("co2t").textContent=st.sc?m(a.card):dash;g("coex").textContent=st.ex?m(a.ex):dash;g("coci").textContent=st.ci?m(a.ci):dash;
-    g("conet").hidden=!any;g("co3").hidden=!any;
-    g("conet").innerHTML='<span>Net after Costco</span><span>'+m(last[0]==null?0:last[0]-a.card-a.ex-a.ci)+'</span>';
+    g("conet").hidden=!any;g("co3").hidden=true;
+    g("conet").innerHTML='<span>Net after Costco</span><span>'+m(base==null?0:base-a.card-a.ex-a.ci)+'</span>';
     g("co3").innerHTML='<span>Net after Costco</span><span>'+m(last[1]==null?0:last[1]-b.card-b.ex-b.ci)+'</span>';}
   [["shop","sc"],["exec","ex"],["citi","ci"]].forEach(function(x){g(x[0]).addEventListener("change",function(){st[x[1]]=g(x[0]).checked;save();draw();refit()})});
+  window.__codraw=function(){draw();refit()};
   g("costco").addEventListener("click",function(){st.co=!st.co;save();draw();refit()});
   g("reset").addEventListener("click",function(){setTimeout(draw,0)});
   draw();
