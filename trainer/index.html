@@ -199,7 +199,7 @@ function keyOf(tok) { return isSlot(tok) ? null : norm(tok) }
 
 // ---------- state ----------
 let plan = null, idx = 0, heardWords = [], lineStart = 0, results = [], listening = false, rec = null, speaking = false, lastHeardAt = 0, finished = false, quietTimer = null
-let mastery = store.get('mastery', {})   // line number -> 0 (full line) .. 4 (no cue)
+let mastery = store.get('mastery2', {}), streak = store.get('streak', {})   // line number -> 0 (full line) .. 4 (no cue)
 
 // ---------- screens ----------
 function show(id) { for (const s of ['scrStart', 'scrPick', 'scrPlay', 'scrWait', 'scrReport']) $(s).hidden = s !== id; window.scrollTo(0, 0) }
@@ -327,13 +327,16 @@ function begin(p) {
   renderLine()
 }
 function lineLevel(n) { return mastery[n] ?? 0 }
-function cueCount(n, len) { const lv = lineLevel(n); return lv >= 4 ? 0 : lv === 3 ? Math.min(3, len) : Math.ceil(len * [1, 0.66, 0.4][lv]) }
+// Dec 5, Richard: cues were fading too fast ("people don't learn that fast"). Now 7 gentle steps, and a line only steps down
+// after TWO clean rounds in a row (95%+) at that step. A miss steps it back up.
+const TOP = 6
+function cueCount(n, len) { const lv = lineLevel(n); return lv >= TOP ? 0 : lv === 5 ? Math.min(3, len) : Math.ceil(len * [1, 0.85, 0.7, 0.5, 0.33][lv]) }
 function renderLine(got) {
   const n = plan.lines[idx], l = SCRIPT[n], toks = tokens(l.t)
   const show = cueCount(n, toks.length)
   $('stepTag').textContent = `Step ${l.s} · ${STEPS[l.s]}`
   $('posTag').textContent = `Line ${idx + 1} of ${plan.lines.length}`
-  $('cueTag').textContent = ['Full line', 'Most of the line', 'Half the line', 'First words only', 'No cue: say it from memory'][lineLevel(n)]
+  $('cueTag').textContent = ['Full line', 'Most of the line', 'Most of the line', 'Half the line', 'A third of the line', 'First words only', 'No cue: say it from memory'][lineLevel(n)]
   const box = $('lineText'); box.textContent = ''
   toks.forEach((tk, i) => {
     const s = document.createElement('span'); s.textContent = tk + ' '
@@ -368,18 +371,27 @@ function heard(txt, fin) {
   if (fin) { const again = matchLine(toks, words); if (again.score > m.score) { m = again; heardWords = words.slice() } }
   renderLine(m.got)
   $('heardLine').textContent = 'Heard: ' + txt.trim().split(/\s+/).slice(-12).join(' ')
-  clearTimeout(quietTimer)
+  if (!fin) pendingLive = { words, at: Date.now() }; else pendingLive = null
   if (m.score >= 0.9 && m.tail) return lineDone(m, toks)
-  // Dec 5, Richard: allow a lot of error at first and less and less as he learns the line.
-  // How much of the line he must say before a pause moves him on, by cue level (full line .. no cue):
-  const lv = lineLevel(n), need = PASS[lv]
-  if (fin && m.score >= need) quietTimer = setTimeout(() => { if (plan && plan.lines[idx] === n && !speaking) lineDone(matchLine(toks, heardWords), toks) }, 1600)
-  // Under the bar: on the early levels a garbled line still moves on after 3 s (counted as missed). On the later levels it
-  // does not move on: after a pause it shows more words (one level back) and waits for him to say it again.
-  else if (fin && lv <= 1 && m.score >= 0.3) quietTimer = setTimeout(() => { if (plan && plan.lines[idx] === n && !speaking) lineDone(matchLine(toks, heardWords), toks) }, 3000)
-  else if (fin && lv >= 2) quietTimer = setTimeout(() => { if (plan && plan.lines[idx] === n && !speaking) { mastery[n] = lv - 1; store.set('mastery', mastery); heardWords = []; renderLine() } }, 2500)
 }
-const PASS = [0.6, 0.7, 0.8, 0.9, 0.95]
+// Dec 5, PC test: a line froze. The pause timer was cancelled by every stray partial word the browser sent after he stopped,
+// so it never fired. Now a steady check runs every 300 ms and looks only at how long it has been since the last word.
+// Allowed error shrinks as he learns the line (Richard, Dec 5): how much he must say before a pause moves him on, by cue level.
+let pendingLive = null
+setInterval(() => {
+  if (!plan || finished || speaking || idx >= plan.lines.length) return
+  const now = Date.now(), n = plan.lines[idx], toks = tokens(SCRIPT[n].t)
+  // Words the browser showed but never "finished" count once he has been quiet 1.5 s.
+  if (pendingLive && now - pendingLive.at > 1500) { heardWords = heardWords.concat(pendingLive.words); pendingLive = null }
+  if (!heardWords.length) return
+  const quiet = now - lastHeardAt, m = matchLine(toks, heardWords), lv = lineLevel(n)
+  if (m.score >= PASS[lv] && quiet >= 1600) return lineDone(m, toks)
+  // Under the bar, early levels: moves on after 3 s (counted as missed). Later levels: after 2.5 s it shows more words and waits.
+  if (lv <= 2 && m.score >= 0.3 && quiet >= 3000) return lineDone(m, toks)
+  if (lv >= 3 && quiet >= 2500) { mastery[n] = lv - 1; streak[n] = 0; store.set('streak', streak); store.set('mastery2', mastery); heardWords = []; renderLine(); return }
+  if (quiet >= 5000) { $('heardLine').textContent = 'Not enough of the line yet. Say it again, or tap Skip line.'; lastHeardAt = now }
+}, 300)
+const PASS = [0.6, 0.65, 0.7, 0.8, 0.85, 0.9, 0.95]
 onWords = heard
 async function lineDone(m, toks, skipped = false) {
   clearTimeout(quietTimer)
@@ -388,8 +400,11 @@ async function lineDone(m, toks, skipped = false) {
   const missed = toks.filter((t, i) => !m.got[i] && !isSlot(t)).map(clean).filter(Boolean)
   results.push({ n, s: l.s, got: skipped ? [] : m.got, score: skipped ? 0 : m.score, missed: skipped ? toks.filter(t => !isSlot(t)).map(clean) : missed, skipped })
   const lv = lineLevel(n)
-  mastery[n] = skipped || m.score < 0.8 ? Math.max(0, lv - 1) : m.score >= 0.95 ? Math.min(4, lv + 1) : lv
-  store.set('mastery', mastery)
+  if (skipped || m.score < 0.8) { mastery[n] = Math.max(0, lv - 1); streak[n] = 0 }
+  else if (m.score >= 0.95) { streak[n] = (streak[n] ?? 0) + 1; if (streak[n] >= 2) { mastery[n] = Math.min(TOP, lv + 1); streak[n] = 0 } }
+  else streak[n] = 0
+  store.set('streak', streak)
+  store.set('mastery2', mastery)
   heardWords = []
   if (l.r) { const r = l.r[Math.floor(Math.random() * l.r.length)]; $('custLine').textContent = '“' + r + '”'; $('cust').hidden = false; await say(r) }
   else $('cust').hidden = true
@@ -398,7 +413,7 @@ async function lineDone(m, toks, skipped = false) {
   renderLine()
 }
 // Stuck with no cue: show the whole line again; that line steps back two levels.
-function showLine() { const n = plan.lines[idx]; mastery[n] = Math.max(0, lineLevel(n) - 2); store.set('mastery', mastery); renderLine(matchLine(tokens(SCRIPT[n].t), heardWords).got) }
+function showLine() { const n = plan.lines[idx]; mastery[n] = Math.max(0, lineLevel(n) - 2); store.set('mastery2', mastery); renderLine(matchLine(tokens(SCRIPT[n].t), heardWords).got) }
 function skipLine() { const n = plan.lines[idx]; lineDone({ got: [], score: 0 }, tokens(SCRIPT[n].t), true) }
 
 // ---------- report ----------
