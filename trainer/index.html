@@ -115,6 +115,7 @@ main>.foot{display:none}
 .srow{grid-template-columns:minmax(0,1fr) auto}
 #repWeakRow{margin:6px 0 0!important;font-size:14px}
 #repMissed{flex:0 1 auto;min-height:0;overflow-y:auto}
+#scrReport #repMissedHead{margin-top:14px!important;padding-top:12px;border-top:1px solid var(--line)}
 .more{position:sticky;bottom:0;list-style:none;margin:0;padding:9px 12px;background:var(--gold);color:var(--navy);font:800 13px/1.2 Roboto;letter-spacing:.08em;text-align:center;cursor:pointer;border-radius:4px;box-shadow:0 -10px 14px 2px var(--page)}
 ul.missed li{padding:6px 0}
 .mline{font-size:14px}
@@ -165,7 +166,7 @@ ul.missed li{padding:6px 0}
   <p class="note">After Start, say what to practice: <i>"full role play"</i>, <i>"the inspection, tile home"</i>, or <i>"from the door knock to the start of the company story"</i>.</p>
   <p class="note" id="lastRound"></p>
   <p class="note" id="micNote" hidden>This browser can't hear you. Use Chrome or Edge, and allow the microphone.</p>
-  <p class="note" id="buildTag" style="opacity:.5;font-size:12px;margin:auto 0 0;padding-top:10px">Version 51 · Dec 6</p>
+  <p class="note" id="buildTag" style="opacity:.5;font-size:12px;margin:auto 0 0;padding-top:10px">Version 52 · Dec 6</p>
 </section>
 
 <section id="scrHow" hidden>
@@ -263,9 +264,9 @@ ul.missed li{padding:6px 0}
   <h1 id="repLabel"></h1>
   <div class="rule"></div>
   <div style="display:flex;align-items:baseline;gap:12px"><span class="score" id="repScore"></span><span>word for word</span></div>
-  <h2>By section</h2><div id="repSteps"></div>
-  <p style="margin-top:10px" id="repWeakRow"><b>Work on most:</b> <span id="repWeak"></span></p>
-  <h2>Lines you missed</h2><ul class="missed" id="repMissed"></ul>
+  <div id="repBySec"><h2>By section</h2><div id="repSteps"></div>
+  <p style="margin-top:10px" id="repWeakRow"><b>Work on most:</b> <span id="repWeak"></span></p></div>
+  <h2 id="repMissedHead">Lines you missed</h2><ul class="missed" id="repMissed"></ul>
   <div class="panel dark"><div class="ph">Your drill before the next round</div><div class="drill" id="repDrill"></div></div>
   <div class="row"><button id="btnAgain" class="primary">Role play same section again</button><button id="btnNew">Start new role play</button></div>
 </section>
@@ -791,6 +792,9 @@ async function writeReport() {
   const toughest = worst.length ? [worst.reduce((a, b) => b.score < a.score ? b : a)] : []
   $('repLabel').textContent = plan.label + (done < plan.lines.length ? ` (ended at line ${done} of ${plan.lines.length})` : '')
   $('repScore').textContent = `${overall}%`
+  // Dec 6, Richard: with one section the "By section" row just repeated the big score and ran into the next heading.
+  // The section list shows only when the round covered more than one section.
+  $('repBySec').hidden = steps.length < 2
   const st = $('repSteps'); st.textContent = ''
   for (const x of steps) {
     const row = document.createElement('div'); row.className = 'srow'
@@ -961,7 +965,7 @@ window.__trainer = { parsePick, buildPlan, matchLine, tokens, get state() { retu
 // Dec 5 night: a phone kept showing the old trainer for up to 10 minutes after an update (GitHub Pages lets the browser keep a
 // copy that long). On open, and whenever the tab comes back, compare with the live page and reload if it changed.
 (function () {
-  const mine = 'build-2026-12-06-0855'
+  const mine = 'build-2026-12-06-0905'
   async function check() {
     try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text()
       const m = t.match(/build-\d{4}-\d{2}-\d{2}-\d{4}/); const idle = !document.getElementById('scrStart').hidden   // only from the start page: never mid-round, never while a report is up
