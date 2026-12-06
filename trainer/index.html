@@ -248,7 +248,7 @@ function say(text) {
     if (!('speechSynthesis' in window)) { $('custLine').textContent = text; return setTimeout(done, 1200) }
     speaking = true
     let wait = 60
-    if (IOS && rec && !(navigator.audioSession && navigator.audioSession.type === 'play-and-record')) { const r = rec; rec = null; micState(false); try { r.abort() } catch { /* none */ } wait = 300 }
+    if (IOS && rec) { const r = rec; rec = null; micState(false); try { r.abort() } catch { /* none */ } wait = 300 }
     // Dec 5, iPhone: the voice skipped words. Keep the utterance referenced (Safari drops it mid-sentence otherwise), speak at
     // normal speed, and only cancel when something is actually still talking (a cancel right before speaking clips the start).
     const u = new SpeechSynthesisUtterance(text); u.rate = 1; window.__utt = u
@@ -510,10 +510,8 @@ function askPart() {
     onWords = heard; begin(p)
   }
   // iPhone, 8 PM test: speaking anything before the mic starts leaves the mic deaf. So the mic always starts first, in the tap.
-  // Then ask the phone to keep playing AND recording at once (newer iPhones), and wake the voice inside this same tap.
-  if (IOS) { try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record' } catch { /* older phone */ } }
+  // 8:06 PM test: waking the voice right after the mic, or switching the phone to play-and-record, left the mic deaf too. Undone.
   if (!startRec()) micProblem()
-  if (IOS) unlockVoice()
 }
 function pickButton(p) { onWords = heard; begin(p) }
 document.addEventListener('DOMContentLoaded', () => {
@@ -522,7 +520,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btnSkip').onclick = skipLine
   $('btnShow').onclick = showLine
   $('micBtn').onclick = micTap
-  $('btnAgain').onclick = () => { listening = true; startRec(); if (IOS) unlockVoice(); onWords = heard; begin({ from: plan.from, to: plan.to, endBefore: plan.endBefore }) }
+  $('btnAgain').onclick = () => { listening = true; startRec(); onWords = heard; begin({ from: plan.from, to: plan.to, endBefore: plan.endBefore }) }
   $('btnNew').onclick = () => { plan = null; show('scrStart') }
   const pick = $('pickList')
   pick.appendChild(Object.assign(document.createElement('button'), { textContent: 'Full role play', onclick: () => pickButton({ from: 1, to: 9 }) }))
