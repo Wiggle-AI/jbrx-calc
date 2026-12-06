@@ -145,7 +145,7 @@ ul.missed li{padding:6px 0}
   — Anything in <b style="color:#2f6f74">teal</b> is not part of the script: this customer's details, and short BRIDGE lines that smooth the jumps. Not scored.<br>
   — Works in Chrome or Edge. Allow the microphone when asked. Your scores stay on this device.</div>
   <p class="note" id="micNote" hidden>This browser can't hear you. Use Chrome or Edge, and allow the microphone.</p>
-  <p class="note" id="buildTag" style="opacity:.5;font-size:12px;margin:auto 0 0;padding-top:10px">Version 1.0 · Dec 6</p>
+  <p class="note" id="buildTag" style="opacity:.5;font-size:12px;margin:auto 0 0;padding-top:10px">Version 39 · Dec 6</p>
 </section>
 
 <section id="scrPick" hidden>
@@ -809,7 +809,7 @@ window.__trainer = { parsePick, buildPlan, matchLine, tokens, get state() { retu
 // Dec 5 night: a phone kept showing the old trainer for up to 10 minutes after an update (GitHub Pages lets the browser keep a
 // copy that long). On open, and whenever the tab comes back, compare with the live page and reload if it changed.
 (function () {
-  const mine = 'build-2026-12-06-0620'
+  const mine = 'build-2026-12-06-0625'
   async function check() {
     try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text()
       const m = t.match(/build-\d{4}-\d{2}-\d{2}-\d{4}/); const idle = !document.getElementById('scrStart').hidden   // only from the start page: never mid-round, never while a report is up
