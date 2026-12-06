@@ -133,7 +133,7 @@ ul.missed li{padding:6px 0}
   — Every line is the exact line from the Word-for-Word Script Guide. Say it this way, every time.<br>
   — Lines you say word for word show fewer words next round, until there is no cue at all. Miss one and it comes back.<br>
   — Anything in <b style="color:#2f6f74">teal</b> is not part of the script: this customer's details, and short BRIDGE lines that smooth the jumps. Not scored.<br>
-  — Works in Chrome or Edge. Allow the microphone when asked. Your scores stay on this device.</div>
+  — Works in Chrome or Edge. Allow the microphone when asked. Your scores stay on this device; only anonymous practice totals (no names) are shared with the trainer's owner.</div>
   <p class="note" id="micNote" hidden>This browser can't hear you. Use Chrome or Edge, and allow the microphone.</p>
 </section>
 
@@ -564,6 +564,13 @@ async function writeReport() {
   showDrill(toughest)
   show('scrReport')
   fitReport()
+  // Anonymous stats for Richard only (Dec 5): a random device id, never a name. One row per finished round.
+  try {
+    if (navigator.webdriver || location.protocol === 'file:' || location.hostname === 'localhost') throw 0   // never count test runs
+    let dev = store.get('device', ''); if (!dev) { dev = Math.random().toString(36).slice(2, 10); store.set('device', dev) }
+    const kind = IOS ? 'iPhone/iPad' : /Android/i.test(navigator.userAgent) ? 'Android' : /Mobi/i.test(navigator.userAgent) ? 'phone' : 'computer'
+    fetch(DG_URL, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ action: 'tstat', d: dev, part: plan.label, pct: overall, lines: done, missed: worst.length, steps: Object.fromEntries(steps.map(x => [STEPS[x.s], x.pct])), dev: kind }) }).catch(() => {})
+  } catch { /* stats are optional */ }
   const hist = store.get('history', []); hist.push({ at: Date.now(), label: plan.label, pct: overall }); store.set('history', hist.slice(-50))
   if (RELAY_URL && worst.length) {
     $('repDrill').append('\n\nWriting your coaching note…')
