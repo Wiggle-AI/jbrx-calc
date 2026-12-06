@@ -115,6 +115,7 @@ main>.foot{display:none}
 .srow{grid-template-columns:minmax(0,1fr) auto}
 #repWeakRow{margin:6px 0 0!important;font-size:14px}
 #repMissed{flex:0 1 auto;min-height:0;overflow-y:auto}
+.more{position:sticky;bottom:0;list-style:none;margin:0;padding:9px 12px;background:var(--gold);color:var(--navy);font:800 13px/1.2 Roboto;letter-spacing:.08em;text-align:center;cursor:pointer;border-radius:4px;box-shadow:0 -10px 14px 2px var(--page)}
 ul.missed li{padding:6px 0}
 .mline{font-size:14px}
 .mwords{margin-top:2px}
@@ -164,7 +165,7 @@ ul.missed li{padding:6px 0}
   <p class="note">After Start, say what to practice: <i>"full role play"</i>, <i>"the inspection, tile home"</i>, or <i>"from the door knock to the start of the company story"</i>.</p>
   <p class="note" id="lastRound"></p>
   <p class="note" id="micNote" hidden>This browser can't hear you. Use Chrome or Edge, and allow the microphone.</p>
-  <p class="note" id="buildTag" style="opacity:.5;font-size:12px;margin:auto 0 0;padding-top:10px">Version 50 · Dec 6</p>
+  <p class="note" id="buildTag" style="opacity:.5;font-size:12px;margin:auto 0 0;padding-top:10px">Version 51 · Dec 6</p>
 </section>
 
 <section id="scrHow" hidden>
@@ -832,7 +833,18 @@ async function writeReport() {
     } catch { showDrill(toughest) }
   }
 }
-function fitReport() { $('repMissed').scrollTop = 0 }
+function fitReport() { $('repMissed').scrollTop = 0; moreHint($('repMissed')) }
+// Dec 6, Richard: on a phone nothing showed that a list scrolls, so people would miss the rest. A gold strip stays at the
+// bottom of the list ("More below") until the end is reached; a tap on it scrolls down.
+function moreHint(el) {
+  let h = el.querySelector(':scope > .more')
+  if (!h) { h = document.createElement(el.tagName === 'UL' ? 'li' : 'div'); h.className = 'more'; h.textContent = '▼  More below. Scroll down.'
+    h.onclick = () => el.scrollBy({ top: el.clientHeight * 0.8, behavior: 'smooth' }); el.addEventListener('scroll', () => upd()) }
+  el.appendChild(h)
+  const upd = () => { h.style.display = ''; const left = el.scrollHeight - el.scrollTop - el.clientHeight - h.offsetHeight; h.style.display = left > 12 ? '' : 'none' }
+  el._moreUpd = upd; requestAnimationFrame(upd); setTimeout(upd, 400)
+}
+addEventListener('resize', () => document.querySelectorAll('.more').forEach(h => h.parentElement._moreUpd?.()))
 // The script line with the words he missed marked, so the misses read in place.
 function markedLine(r, cls) {
   const d = document.createElement('div'); d.className = cls; const toks = lineToks(r.n)
@@ -840,7 +852,7 @@ function markedLine(r, cls) {
   d.append('“'); toks.forEach((t, i) => { const sp = document.createElement('span'); sp.textContent = isCut(t) ? t.slice(2, -1) : t === '[blank]' ? fillText(SCRIPT[r.n], k++) : t
     const punct = !isSlot(t) && !keyOf(t)
     if (isCut(t)) sp.className = 'cut'; else if (isSlot(t)) sp.className = 'fill'; else if (!punct && !(r.got && r.got[i])) sp.className = 'miss'
-    d.appendChild(sp); const nx = toks[i + 1]; if (nx && !(!isSlot(nx) && !keyOf(nx))) d.append(' ') }); d.append('”'); return d
+    d.appendChild(sp); const nx = toks[i + 1]; if (nx && !/^[.,!?:;)”’"]+$/.test(nx)) d.append(' ') }); d.append('”'); return d
 }
 const quoteStart = r => '“' + SCRIPT[r.n].t.split(' ').slice(0, 6).join(' ').replace(/\[blank\]/g, '…') + '…”'
 function showDrill(worst) {
@@ -889,7 +901,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btnShow').onclick = showLine
   $('micBtn').onclick = micTap
   $('btnAgain').onclick = () => { listening = true; startRec(); if (!IOS || useDG()) wakeVoice(); onWords = heard; begin(plan.drill ? { drill: plan.drill } : { from: plan.from, to: plan.to, endBefore: plan.endBefore, material: plan.chosen, moisture: plan.chosenM }) }
-  $('btnHow').onclick = () => { show('scrHow'); $('howBody').scrollTop = 0 }
+  $('btnHow').onclick = () => { show('scrHow'); $('howBody').scrollTop = 0; moreHint($('howBody')) }
   document.querySelectorAll('.howBack').forEach(b => b.onclick = () => show('scrStart'))
   $('btnNew').onclick = () => { plan = null; show('scrStart'); window.__checkBuild?.() }
   const pick = $('pickList')
@@ -949,7 +961,7 @@ window.__trainer = { parsePick, buildPlan, matchLine, tokens, get state() { retu
 // Dec 5 night: a phone kept showing the old trainer for up to 10 minutes after an update (GitHub Pages lets the browser keep a
 // copy that long). On open, and whenever the tab comes back, compare with the live page and reload if it changed.
 (function () {
-  const mine = 'build-2026-12-06-0845'
+  const mine = 'build-2026-12-06-0855'
   async function check() {
     try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text()
       const m = t.match(/build-\d{4}-\d{2}-\d{2}-\d{4}/); const idle = !document.getElementById('scrStart').hidden   // only from the start page: never mid-round, never while a report is up
