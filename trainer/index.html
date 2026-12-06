@@ -375,9 +375,9 @@ function parsePick(raw) {
 const OBJ_LINES = new Set([177, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209]), CONCERN_LINES = new Set([229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239])
 const DRILLS = {
   preprice: { label: 'Objection: before the price', lines: [176, 177], r: { 176: ["Well, I'd want to see the price first."] } },
-  monthly: { label: 'Objection: monthly too high', lines: [198, 200, 201, 206, 207, 210], r: { 198: ['We need to think about it.'], 201: ['The monthly is a little high. Maybe around one eighty a month.'] } },
-  initial: { label: 'Objection: initial investment too high', lines: [198, 200, 201, 202, 203, 204, 205, 208, 209, 210], r: { 198: ['We need to think about it.'] } },
-  concerns: { label: 'After the close: client has concerns', intro: "I'm having second thoughts. It's a lot of money.", lines: [229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239] },
+  monthly: { label: 'Objection: monthly too high', setup: 'Where you are: the price is shown ($19,169 with the promotion: $3,834 to start and $219 a month). You have explained the two ways to pay. Now ask how they want to do it.', lines: [198, 200, 201, 206, 207, 210], r: { 198: ['We need to think about it.'], 201: ['The monthly is a little high. Maybe around one eighty a month.'] } },
+  initial: { label: 'Objection: initial investment too high', setup: 'Where you are: the price is shown ($19,169 with the promotion: $3,834 to start and $219 a month). You have explained the two ways to pay. Now ask how they want to do it.', lines: [198, 200, 201, 202, 203, 204, 205, 208, 209, 210], r: { 198: ['We need to think about it.'] } },
+  concerns: { label: 'After the close: client has concerns', setup: 'Where you are: they signed. Before you leave, the customer has second thoughts.', intro: "I'm having second thoughts. It's a lot of money.", lines: [229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239] },
 }
 function buildPlan(p) {
   const material = p.material || (Math.random() < 0.5 ? 'fiber' : 'tile'), moisture = Math.random() < 0.5 ? 'normal' : 'elevated'
@@ -389,7 +389,7 @@ function buildPlan(p) {
       return { ...p, lines: lines.concat(d.lines), r: d.r, label: 'Close with pushback: ' + d.label.replace('Objection: ', ''), material, moisture }
     }
     const d = DRILLS[p.drill]
-    return { ...p, lines: d.lines.slice(), r: d.r || {}, intro: d.intro, label: d.label, material, moisture }
+    return { ...p, lines: d.lines.slice(), r: d.r || {}, intro: d.intro, setup: d.setup, label: d.label, material, moisture }
   }
   const lines = []
   SCRIPT.forEach((l, n) => {
@@ -460,6 +460,7 @@ function renderLine(got) {
   $('cueTag').textContent = ['Full line', 'Most of the line', 'Most of the line', 'Half the line', 'A third of the line', 'First words only', 'No cue: say it from memory'][lineLevel(n)]
   const box = $('lineText'); box.textContent = ''
   // Dec 5, Richard: a short BRIDGE line (not in the script, not scored) smooths the jumps between parts. Shown in teal.
+  if (plan.setup && idx === 0) { const st = document.createElement('div'); st.className = 'bridge'; st.innerHTML = '<b>Setup</b> '; st.append(plan.setup); box.appendChild(st) }
   if (l.b) { const br = document.createElement('div'); br.className = 'bridge'; br.innerHTML = '<b>Bridge</b> '; br.append(l.b); box.appendChild(br) }
   let k = 0
   toks.forEach((tk, i) => {
@@ -670,7 +671,6 @@ document.addEventListener('DOMContentLoaded', () => {
   objBtn.onclick = () => {
     pick.textContent = ''
     const add = (t, fn, cls) => pick.appendChild(Object.assign(document.createElement('button'), { textContent: t, onclick: fn, className: cls || '' }))
-    add('Before the price: other than affordability', () => pickButton({ drill: 'preprice' }))
     add('Payment: monthly too high', () => pickButton({ drill: 'monthly' }))
     add('Payment: initial investment too high', () => pickButton({ drill: 'initial' }))
     add('After the close: client has concerns', () => pickButton({ drill: 'concerns' }))
