@@ -131,7 +131,7 @@ ul.missed li{padding:6px 0}
   <div style="margin:28px 0 10px"><button id="btnStart" class="primary big">START</button></div>
   <p class="note">After Start, say what to practice: <i>"full role play"</i>, <i>"the inspection, tile home"</i>, or <i>"from the door knock to the start of the company story"</i>.</p>
   <p class="note" id="lastRound"></p>
-  <p class="note" id="buildTag" style="opacity:.6">Version Dec 5, 11:00 PM</p>
+  <p class="note" id="buildTag" style="opacity:.6">Version Dec 5, 11:15 PM</p>
   <div class="panel" style="text-align:left"><div class="ph">How it works</div>
   — Every line is the exact line from the Word-for-Word Script Guide. Say it this way, every time.<br>
   — Lines you say word for word show fewer words next round, until there is no cue at all. Miss one and it comes back.<br>
@@ -433,14 +433,16 @@ const same = (h, k) => h === k || (h.length > 3 && stem(h) === stem(k)) || (k.le
 function matchLine(lineToks, heard) {
   const keys = lineToks.map(keyOf)
   const got = new Array(keys.length).fill(false)
-  let h = 0
+  let h = 0, gap = false
+  // Dec 5 night, Richard: after a blank he says the number out loud ("seventeen thousand four hundred seventy"), which can be
+  // 6+ words; the next script word used to fall outside the 6-word window and every word after it was marked missed.
   for (let k = 0; k < keys.length; k++) {
-    if (keys[k] === null) { got[k] = true; continue }
+    if (keys[k] === null) { got[k] = true; gap = true; continue }
     if (!keys[k]) { got[k] = true; continue }
     let hit = false
     // Before the first word is found, look through everything he said (a bridge line or a restart can come first).
-    const win = got.some((g, gi) => g && keys[gi]) ? 6 : heard.length
-    for (let j = h; j < Math.min(heard.length, h + win); j++) if (same(heard[j], keys[k])) { got[k] = true; h = j + 1; hit = true; break }
+    const win = !got.some((g, gi) => g && keys[gi]) ? heard.length : gap ? 16 : 6
+    for (let j = h; j < Math.min(heard.length, h + win); j++) if (same(heard[j], keys[k])) { got[k] = true; h = j + 1; hit = true; gap = false; break }
     // Speech apps split or join words ("bathroom model" for "Bath Remodel"): compare two words run together.
     if (!hit && keys[k + 1]) { const two = keys[k] + keys[k + 1]
       for (let j = h; j < Math.min(heard.length, h + 6); j++) {
@@ -564,7 +566,10 @@ async function lineDone(m, toks, skipped = false) {
 }
 // Stuck with no cue: show the whole line again; that line steps back two levels.
 function showLine() { const n = plan.lines[idx]; mastery[n] = Math.max(0, lineLevel(n) - 2); store.set('mastery2', mastery); renderLine(matchLine(tokens(SCRIPT[n].t), heardWords).got) }
-function skipLine() { const n = plan.lines[idx]; lineDone({ got: [], score: 0 }, tokens(SCRIPT[n].t), true) }
+function skipLine() { const n = plan.lines[idx], toks = tokens(SCRIPT[n].t)
+  // Dec 5 night: Skip after saying most of a line threw all of it away. Words he said still count; only an empty line is "skipped".
+  if (heardWords.length) { const m = matchLine(toks, heardWords); if (m.score > 0) return lineDone(m, toks) }
+  lineDone({ got: [], score: 0 }, toks, true) }
 
 // ---------- report ----------
 function finish() {
@@ -633,7 +638,9 @@ function markedLine(r, cls) {
   const d = document.createElement('div'); d.className = cls; const toks = tokens(SCRIPT[r.n].t)
   let k = 0
   d.append('“'); toks.forEach((t, i) => { const sp = document.createElement('span'); sp.textContent = t === '[blank]' ? fillText(SCRIPT[r.n], k++) : t
-    if (!isSlot(t) && !(r.got && r.got[i])) sp.className = 'miss'; d.appendChild(sp); if (i < toks.length - 1) d.append(' ') }); d.append('”'); return d
+    const punct = !isSlot(t) && !keyOf(t)
+    if (isSlot(t)) sp.className = 'fill'; else if (!punct && !(r.got && r.got[i])) sp.className = 'miss'
+    d.appendChild(sp); const nx = toks[i + 1]; if (nx && !(!isSlot(nx) && !keyOf(nx))) d.append(' ') }); d.append('”'); return d
 }
 const quoteStart = r => '“' + SCRIPT[r.n].t.split(' ').slice(0, 6).join(' ').replace(/\[blank\]/g, '…') + '…”'
 function showDrill(worst) {
@@ -722,7 +729,7 @@ window.__trainer = { parsePick, buildPlan, matchLine, tokens, get state() { retu
 // Dec 5 night: a phone kept showing the old trainer for up to 10 minutes after an update (GitHub Pages lets the browser keep a
 // copy that long). On open, and whenever the tab comes back, compare with the live page and reload if it changed.
 (function () {
-  const mine = 'build-2026-12-05-2300'
+  const mine = 'build-2026-12-05-2315'
   async function check() {
     try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text()
       const m = t.match(/build-\d{4}-\d{2}-\d{2}-\d{4}/); const busy = typeof plan === 'object' && plan && !finished; if (m && m[0] !== mine && !busy) location.reload() } catch { /* offline */ }
