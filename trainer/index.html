@@ -52,6 +52,47 @@ ul.missed{list-style:none;padding:0;margin:0}ul.missed li{padding:10px 0;border-
 .note{font-size:13px;color:var(--muted)}
 .foot{font:500 10px Roboto;letter-spacing:.2em;text-transform:uppercase;color:var(--teal2);text-align:right;margin-top:28px}
 @media (max-width:560px){.line{font-size:18px}h1{font-size:25px}button.big{padding:14px 40px}}
+
+/* One screen, no page scrolling (Dec 5) */
+html,body{height:100%}
+body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{flex:none}
+main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding:clamp(8px,2vh,20px) 16px clamp(8px,1.5vh,16px)}
+main>section:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}
+main>.foot{display:none}
+#scrStart{justify-content:center}
+#scrStart .kicker{margin-top:0!important}
+#scrStart .panel{font-size:14px;line-height:1.45}
+#scrPick .panel{margin:8px 0}
+#pickList{gap:6px;margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+#pickList button{min-height:38px;padding:6px 12px;font-size:14px}
+#scrPlay .line{flex:1 1 auto;min-height:60px;overflow:hidden}
+#scrPlay .cust,#scrPlay .row{flex:none}
+#scrReport h1{margin:0}
+#scrReport .rule{margin:6px 0 8px}
+#scrReport h2{margin:10px 0 4px;font-size:15px}
+#scrReport .score{font-size:clamp(30px,6vh,44px)}
+#repSteps{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 18px}
+.srow{padding:4px 0;font-size:13px;gap:2px 8px}
+.srow .sname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.srow{grid-template-columns:minmax(0,1fr) auto}
+#repWeakRow{margin:6px 0 0!important;font-size:14px}
+#repMissed{flex:1 1 auto;min-height:0;overflow:hidden}
+ul.missed li{padding:6px 0}
+.mline{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}
+.mwords{margin-top:2px}
+#scrReport .panel{flex:none;margin:8px 0 0;padding:8px 14px}
+.drill{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;white-space:normal}
+#scrReport .row{margin-top:10px;flex:none}
+@media (max-width:560px){
+ header .kick{display:none} #repSteps{grid-template-columns:1fr 1fr;gap:0 12px} .srow{font-size:12px;padding:3px 0} #scrReport h2{margin:6px 0 2px}
+ header .ttl{font-size:17px} header .hd{padding:6px 12px} header .stepbox{padding:6px 12px}
+ h1{font-size:22px} #scrStart p{margin:6px 0} button.big{padding:12px 40px}
+ #pickList{grid-template-columns:1fr 1fr} #pickList button{font-size:13px;min-height:36px}
+ #scrPlay .row{margin-top:10px} .tags{margin-bottom:6px} .prog{margin-bottom:8px}
+ #scrReport .row button{flex:1;padding:8px 10px;font-size:14px}
+}
+@media (max-height:620px){#scrStart .panel{display:none} .drill{-webkit-line-clamp:3} #scrReport .score{font-size:28px} #repWeakRow{display:none}}
 </style></head>
 <body>
 <header><div class="stepbox">JBRx</div><div class="hd"><div class="kick">Jacuzzi University · Word for word script</div><div class="ttl">Script Trainer</div></div></header>
@@ -250,7 +291,16 @@ function renderLine(got) {
   if (show === 0 && !got?.some(Boolean)) { box.textContent = ''; const s = document.createElement('span'); s.className = 'nocue'; s.textContent = 'Say the next line from memory'; box.appendChild(s) }
   $('afterTag').hidden = !l.r
   $('progress').style.width = `${Math.round(idx / plan.lines.length * 100)}%`
+  fitLine()
 }
+// Long lines shrink to fit the box, so the page never scrolls.
+function fitLine() {
+  const box = $('lineText'); if (!box || box.offsetParent === null) return
+  box.style.fontSize = ''
+  let px = parseFloat(getComputedStyle(box).fontSize)
+  while (box.scrollHeight > box.clientHeight + 1 && px > 11) { px -= 1; box.style.fontSize = px + 'px' }
+}
+try { new ResizeObserver(() => fitLine()).observe(document.getElementById('lineText')) } catch { addEventListener('resize', fitLine) }
 function heard(txt, fin) {
   if (!plan || finished || speaking) return
   const words = txt.split(/\s+/).map(norm).filter(Boolean)
@@ -258,7 +308,9 @@ function heard(txt, fin) {
   lastHeardAt = Date.now()
   const live = fin ? (heardWords = heardWords.concat(words), heardWords) : heardWords.concat(words)
   const n = plan.lines[idx], toks = tokens(SCRIPT[n].t)
-  const m = matchLine(toks, live)
+  // He may start the line over: also score the words from his latest restart on their own, and keep the better match.
+  let m = matchLine(toks, live)
+  if (fin) { const again = matchLine(toks, words); if (again.score > m.score) { m = again; heardWords = words.slice() } }
   renderLine(m.got)
   clearTimeout(quietTimer)
   if (m.score >= 0.9 && m.tail) return lineDone(m, toks)
@@ -300,14 +352,14 @@ async function writeReport() {
   const bySteps = {}
   for (const r of results) (bySteps[r.s] ??= []).push(r.score)
   const steps = Object.entries(bySteps).map(([s, xs]) => ({ s: +s, pct: Math.round(xs.reduce((a, b) => a + b, 0) / xs.length * 100), n: xs.length }))
-  const worst = [...results].filter(r => r.score < 0.95).sort((a, b) => a.score - b.score).slice(0, 5)
+  const worst = [...results].filter(r => r.score < 0.95).sort((a, b) => a.score - b.score).slice(0, 3)
   $('repLabel').textContent = plan.label + (done < plan.lines.length ? ` (ended at line ${done} of ${plan.lines.length})` : '')
   $('repScore').textContent = `${overall}%`
   const st = $('repSteps'); st.textContent = ''
   for (const x of steps) {
     const row = document.createElement('div'); row.className = 'srow'
     row.innerHTML = `<div class="sname"></div><div class="spct"></div><div class="sbar"><i></i></div>`
-    row.querySelector('.sname').textContent = `Step ${x.s} · ${STEPS[x.s]}`
+    row.querySelector('.sname').textContent = `${x.s} · ${STEPS[x.s]}`
     row.querySelector('.spct').textContent = `${x.pct}%`
     const bar = row.querySelector('i'); bar.style.width = x.pct + '%'; bar.className = x.pct >= 90 ? 'g' : x.pct >= 75 ? 'y' : 'r'
     st.appendChild(row)
@@ -326,6 +378,7 @@ async function writeReport() {
   const drill = localDrill(worst)
   $('repDrill').textContent = drill
   show('scrReport')
+  fitReport()
   const hist = store.get('history', []); hist.push({ at: Date.now(), label: plan.label, pct: overall }); store.set('history', hist.slice(-50))
   if (RELAY_URL && worst.length) {
     $('repDrill').textContent = drill + '\n\nWriting your coaching note…'
@@ -335,11 +388,17 @@ async function writeReport() {
     } catch { $('repDrill').textContent = drill }
   }
 }
+// Show only the missed lines that fit, so the report never scrolls.
+function fitReport() {
+  const ml = $('repMissed'); const items = [...ml.children]; items.forEach(li => li.hidden = false)
+  for (let i = items.length - 1; i > 0 && ml.scrollHeight > ml.clientHeight + 1; i--) items[i].hidden = true
+}
+addEventListener('resize', () => { if (!$('scrReport').hidden) fitReport() })
 function localDrill(worst) {
-  if (!worst.length) return 'Run this part again with fewer cues. Lines you said word for word will show fewer words next time.'
-  const r = worst[0], l = SCRIPT[r.n]
+  if (!worst.length) return 'Run this part again. Lines you said word for word will show fewer words next time.'
+  const r = worst[0]
   const first = r.missed.slice(0, 6).join(' ')
-  return `Before the next round: say this line out loud three times, word for word, looking at it once and then from memory.\n\n“${l.t}”${first && !r.skipped ? `\n\nThe words that slipped: ${first}` : ''}`
+  return `Say the first missed line out loud three times: look at it once, then from memory.${first && !r.skipped ? ` Watch these words: ${first}.` : ''}`
 }
 
 // ---------- start ----------
