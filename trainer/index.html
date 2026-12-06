@@ -95,6 +95,7 @@ main>.foot{display:none}
 #pickList button{min-height:38px;padding:6px 12px;font-size:14px}
 #scrPlay .line{flex:1 1 auto;min-height:60px;overflow-y:auto;position:relative}
 #scrPlay .cust,#scrPlay .row{flex:none}
+#scrPlay .row button{padding-left:12px;padding-right:12px}button:disabled{opacity:.4}
 #scrReport h1{margin:0}
 #scrReport .rule{margin:6px 0 8px}
 #scrReport h2{margin:10px 0 4px;font-size:15px}
@@ -154,7 +155,7 @@ ul.missed li{padding:6px 0}
   <p class="note">After Start, say what to practice: <i>"full role play"</i>, <i>"the inspection, tile home"</i>, or <i>"from the door knock to the start of the company story"</i>.</p>
   <p class="note" id="lastRound"></p>
   <p class="note" id="micNote" hidden>This browser can't hear you. Use Chrome or Edge, and allow the microphone.</p>
-  <p class="note" id="buildTag" style="opacity:.5;font-size:12px;margin:auto 0 0;padding-top:10px">Version 43 · Dec 6</p>
+  <p class="note" id="buildTag" style="opacity:.5;font-size:12px;margin:auto 0 0;padding-top:10px">Version 44 · Dec 6</p>
 </section>
 
 <section id="scrHow" hidden>
@@ -190,10 +191,11 @@ ul.missed li{padding:6px 0}
   — <b style="color:var(--teal2)">Teal words</b> are not the script: this customer's name, the prices, and short BRIDGE notes. They are not scored. Say a price the way you would say it to a customer.<br>
   — <b>Dots</b> are words the trainer has hidden because you already know that line.</div>
 
-  <h2>The three buttons</h2>
+  <h2>The four buttons</h2>
   <ol>
     <li><b>Show line</b>: you are stuck. It shows the whole line.</li>
     <li><b>Skip line</b>: move on. Words you already said still count.</li>
+    <li><b>Pause</b>: someone walks in. It stops listening and keeps your place. Tap <b>Resume</b> and carry on from the same spot.</li>
     <li><b>END</b>: stop the round and get your report.</li>
   </ol>
 
@@ -236,7 +238,7 @@ ul.missed li{padding:6px 0}
   <div class="line" id="lineText"></div>
   <div class="cust" id="cust" hidden><b>Customer said</b><span id="custLine"></span></div>
   <div class="note" id="heardLine" style="flex:none;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Heard: …</div>
-  <div class="row"><div style="display:flex;gap:8px"><button id="btnShow">Show line</button><button id="btnSkip">Skip line</button></div><button id="btnEnd" class="primary">END</button></div>
+  <div class="row"><div style="display:flex;gap:8px"><button id="btnShow">Show line</button><button id="btnSkip">Skip line</button><button id="btnPause">Pause</button></div><button id="btnEnd" class="primary">END</button></div>
 </section>
 
 <section id="scrWait" class="center" hidden>
@@ -340,7 +342,20 @@ function startBrowserRec() {
 function stopRec() { listening = false; stopDG(); const r = rec; rec = null; micState(false); try { r?.abort() } catch { /* none */ } }
 // Tap the mic tag to start hearing again (a tap is what iPhone needs).
 function micState(on) { const b = document.getElementById('micBtn'); if (!b) return; b.textContent = on ? 'Mic on' : 'Mic off: tap here'; b.className = 'tag ' + (on ? 'teal' : 'gold') }
-function micTap() { listening = true; uttClosed(); if (useDG()) { stopDG(); return startDG() } const r = rec; rec = null; try { r?.abort() } catch { /* none */ } startRec() }
+// Dec 6, Richard: someone walks in mid-round. Pause stops the listening and the timers and keeps his place, even mid-line;
+// Resume turns the mic back on and he carries on from the same word.
+let paused = false
+function setPaused(on) {
+  if (!plan || finished) on = false
+  paused = on
+  const b = $('btnPause'); b.textContent = on ? 'Resume' : 'Pause'; b.className = on ? 'primary' : ''
+  $('lineText').style.opacity = on ? 0.35 : 1
+  for (const id of ['btnShow', 'btnSkip']) $(id).disabled = on
+  if (on) { heardWords = allHeard(); liveWords = []; stopRec(); $('heardLine').textContent = 'Paused. Tap Resume when you are ready.' }
+  else if (plan && !finished) { lastHeardAt = Date.now(); $('heardLine').textContent = 'Listening…'; micTap() }
+}
+function micTap() { if (paused) return setPaused(false)
+  listening = true; uttClosed(); if (useDG()) { stopDG(); return startDG() } const r = rec; rec = null; try { r?.abort() } catch { /* none */ } startRec() }
 
 // ---------- Deepgram hearing (iPhone/iPad, Dec 5) ----------
 // iPhones go deaf when a page plays sound while their own speech-to-text listens. Deepgram works the way web calls do: the
@@ -585,7 +600,7 @@ function matchLine(lineToks, heardAll) {
 
 // ---------- the role play ----------
 function begin(p) {
-  plan = buildPlan(p); idx = 0; results = []; finished = false; advancing = false
+  plan = buildPlan(p); idx = 0; results = []; finished = false; advancing = false; setPaused(false)
   heardWords = []; liveWords = []; openBase = lastOpenCount; openHead = lastOpenHead; $('cust').hidden = true; $('custLine').textContent = ''; $('heardLine').textContent = 'Heard: …'; micState(!!rec)
   $('playLabel').textContent = plan.label
   show('scrPlay'); listening = true
@@ -650,7 +665,7 @@ function heard(txt, fin) {
   if (openBase && all.length) { const c = Math.min(3, openBase, all.length); let okc = 0; for (let i = 0; i < c; i++) if (all[i] === openHead[i]) okc++; if (!okc) uttClosed() }
   const words = all.slice(openBase)
   if (fin) uttClosed(); else { lastOpenCount = all.length; lastOpenHead = all.slice(0, 3) }
-  if (!plan || finished || speaking || advancing) return
+  if (!plan || finished || speaking || advancing || paused) return
   if (!words.length) return
   lastHeardAt = Date.now()
   if (fin) { heardWords = heardWords.concat(words); liveWords = [] } else liveWords = words
@@ -667,7 +682,7 @@ function heard(txt, fin) {
 // so it never fired. Now a steady check runs every 300 ms and looks only at how long it has been since the last word.
 // Allowed error shrinks as he learns the line (Richard, Dec 5): how much he must say before a pause moves him on, by cue level.
 setInterval(() => {
-  if (!plan || finished || speaking || advancing || idx >= plan.lines.length) return
+  if (!plan || finished || speaking || advancing || paused || idx >= plan.lines.length) return
   const now = Date.now(), n = plan.lines[idx], toks = tokens(SCRIPT[n].t), said = allHeard()
   if (!said.length) return
   const quiet = now - lastHeardAt, m = matchLine(toks, said), lv = lineLevel(n)
@@ -726,7 +741,7 @@ function finish() {
   if (finished || !plan) return   // END tapped twice, or the last line finishing while END was tapped: one report, one stats row
   // Ended mid-line: the words he got out on that line still count.
   if (!advancing && idx < plan.lines.length && allHeard().length) { const n = plan.lines[idx], toks = tokens(SCRIPT[n].t), m = matchLine(toks, allHeard()); results.push({ n, s: SCRIPT[n].s, got: m.got, score: m.score, missed: toks.filter((t, i) => !m.got[i] && !isSlot(t)), skipped: false }) }
-  finished = true; advancing = false; sayId++; speaking = false; stopRec(); try { speechSynthesis?.cancel() } catch { /* no voice */ }
+  finished = true; advancing = false; setPaused(false); sayId++; speaking = false; stopRec(); try { speechSynthesis?.cancel() } catch { /* no voice */ }
   show('scrWait')
   setTimeout(writeReport, 900)
 }
@@ -837,6 +852,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btnStart').onclick = askPart
   $('btnEnd').onclick = () => finish()
   $('btnSkip').onclick = skipLine
+  $('btnPause').onclick = () => setPaused(!paused)
   $('btnShow').onclick = showLine
   $('micBtn').onclick = micTap
   $('btnAgain').onclick = () => { listening = true; startRec(); if (!IOS || useDG()) wakeVoice(); onWords = heard; begin(plan.drill ? { drill: plan.drill } : { from: plan.from, to: plan.to, endBefore: plan.endBefore, material: plan.chosen }) }
@@ -884,7 +900,7 @@ window.__trainer = { parsePick, buildPlan, matchLine, tokens, get state() { retu
 // Dec 5 night: a phone kept showing the old trainer for up to 10 minutes after an update (GitHub Pages lets the browser keep a
 // copy that long). On open, and whenever the tab comes back, compare with the live page and reload if it changed.
 (function () {
-  const mine = 'build-2026-12-06-0700'
+  const mine = 'build-2026-12-06-0710'
   async function check() {
     try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text()
       const m = t.match(/build-\d{4}-\d{2}-\d{2}-\d{4}/); const idle = !document.getElementById('scrStart').hidden   // only from the start page: never mid-round, never while a report is up
