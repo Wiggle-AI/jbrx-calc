@@ -131,6 +131,7 @@ ul.missed li{padding:6px 0}
   <div style="margin:28px 0 10px"><button id="btnStart" class="primary big">START</button></div>
   <p class="note">After Start, say what to practice: <i>"full role play"</i>, <i>"the inspection, tile home"</i>, or <i>"from the door knock to the start of the company story"</i>.</p>
   <p class="note" id="lastRound"></p>
+  <p class="note" id="buildTag" style="opacity:.6">Version Dec 5, 11:00 PM</p>
   <div class="panel" style="text-align:left"><div class="ph">How it works</div>
   — Every line is the exact line from the Word-for-Word Script Guide. Say it this way, every time.<br>
   — Lines you say word for word show fewer words next round, until there is no cue at all. Miss one and it comes back.<br>
@@ -716,5 +717,17 @@ document.addEventListener('DOMContentLoaded', () => {
   show('scrStart')
 })
 window.__trainer = { parsePick, buildPlan, matchLine, tokens, get state() { return { idx, plan, results, mastery } } }
+</script>
+<script>
+// Dec 5 night: a phone kept showing the old trainer for up to 10 minutes after an update (GitHub Pages lets the browser keep a
+// copy that long). On open, and whenever the tab comes back, compare with the live page and reload if it changed.
+(function () {
+  const mine = 'build-2026-12-05-2300'
+  async function check() {
+    try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text()
+      const m = t.match(/build-\d{4}-\d{2}-\d{2}-\d{4}/); const busy = typeof plan === 'object' && plan && !finished; if (m && m[0] !== mine && !busy) location.reload() } catch { /* offline */ }
+  }
+  check(); document.addEventListener('visibilitychange', () => { if (!document.hidden) check() })
+})()
 </script>
 </body></html>
