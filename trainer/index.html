@@ -69,17 +69,24 @@ header{flex:none}
 /* Dec 6: installed on the home screen, the page runs under the phone's status bar. A navy strip fills that space (clock and
    battery show white on it), and the sides and bottom keep clear of the notch and the home bar. */
 body::before{content:"";flex:none;height:env(safe-area-inset-top,0px);background:var(--navy)}
+/* The phone tints and fades the strip under its clock from the page's own background colour, and the fade reaches a little
+   below the clock. So the page behind everything is navy (main carries the light colour), and on the home-screen app the
+   header sits 26px lower, clear of the fade. */
+html{background:var(--navy)}body{background:var(--navy)}main{background:var(--page);box-shadow:0 0 0 100vmax var(--page);clip-path:inset(0 -100vmax)}
+@media (display-mode:standalone){body::before{height:calc(env(safe-area-inset-top,0px) + 26px)}}
 header{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 main{padding-bottom:calc(clamp(8px,1.5vh,16px) + env(safe-area-inset-bottom,0px)) !important}
 main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding:clamp(8px,2vh,20px) 16px clamp(8px,1.5vh,16px)}
 main>section:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}
 main>.foot{display:none}
-#scrStart{justify-content:center}
+/* Dec 6: centered content that did not fit spilled up over the header. Now the spare room is split above the title and above
+   the version line; with no spare room it starts at the top and scrolls. */
+#scrStart{justify-content:flex-start;overflow-y:auto}
 /* Dec 6: the how-to page (was a PDF). The only screen that scrolls; bigger type for easy reading. */
 #scrHow #howBody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:17px;line-height:1.6;padding-right:4px}
 #scrHow ol{padding-left:24px;margin:6px 0}#scrHow li{margin:6px 0}#scrHow h2{font-size:19px;margin:20px 0 6px}
 #scrHow .panel{font-size:16px}
-#scrStart .kicker{margin-top:0!important}
+#scrStart .kicker{margin-top:auto!important;padding-top:6px}
 #scrStart .panel{font-size:14px;line-height:1.45}
 #scrPick .panel{margin:8px 0}
 #pickList{gap:6px;margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
@@ -150,7 +157,7 @@ ul.missed li{padding:6px 0}
   — Anything in <b style="color:#2f6f74">teal</b> is not part of the script: this customer's details, and short BRIDGE lines that smooth the jumps. Not scored.<br>
   — On a computer, use Chrome or Edge. iPhone and iPad work too. Allow the microphone when asked. Your scores stay on this device.</div>
   <p class="note" id="micNote" hidden>This browser can't hear you. Use Chrome or Edge, and allow the microphone.</p>
-  <p class="note" id="buildTag" style="opacity:.5;font-size:12px;margin:auto 0 0;padding-top:10px">Version 40 · Dec 6</p>
+  <p class="note" id="buildTag" style="opacity:.5;font-size:12px;margin:auto 0 0;padding-top:10px">Version 41 · Dec 6</p>
 </section>
 
 <section id="scrHow" hidden>
@@ -881,7 +888,7 @@ window.__trainer = { parsePick, buildPlan, matchLine, tokens, get state() { retu
 // Dec 5 night: a phone kept showing the old trainer for up to 10 minutes after an update (GitHub Pages lets the browser keep a
 // copy that long). On open, and whenever the tab comes back, compare with the live page and reload if it changed.
 (function () {
-  const mine = 'build-2026-12-06-0635'
+  const mine = 'build-2026-12-06-0645'
   async function check() {
     try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text()
       const m = t.match(/build-\d{4}-\d{2}-\d{2}-\d{4}/); const idle = !document.getElementById('scrStart').hidden   // only from the start page: never mid-round, never while a report is up
