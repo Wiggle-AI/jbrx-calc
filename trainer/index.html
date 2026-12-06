@@ -509,8 +509,8 @@ function askPart() {
     if (!p) { $('pickHeard').textContent = `“${txt.trim()}”: I didn't catch a part. Try "full role play" or "just the inspection".`; return }
     onWords = heard; begin(p)
   }
-  if (IOS) { if (!SR) micProblem(); else unlockVoice(() => { if (listening) startRec() }) }
-  else if (!startRec()) micProblem()
+  // iPhone, 8 PM test: speaking anything before the mic starts leaves the mic deaf. So the mic always starts first, in the tap.
+  if (!startRec()) micProblem()
 }
 function pickButton(p) { onWords = heard; begin(p) }
 document.addEventListener('DOMContentLoaded', () => {
@@ -519,7 +519,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btnSkip').onclick = skipLine
   $('btnShow').onclick = showLine
   $('micBtn').onclick = micTap
-  $('btnAgain').onclick = () => { listening = true; if (IOS) unlockVoice(() => startRec()); else startRec(); onWords = heard; begin({ from: plan.from, to: plan.to, endBefore: plan.endBefore }) }
+  $('btnAgain').onclick = () => { listening = true; startRec(); onWords = heard; begin({ from: plan.from, to: plan.to, endBefore: plan.endBefore }) }
   $('btnNew').onclick = () => { plan = null; show('scrStart') }
   const pick = $('pickList')
   pick.appendChild(Object.assign(document.createElement('button'), { textContent: 'Full role play', onclick: () => pickButton({ from: 1, to: 9 }) }))
