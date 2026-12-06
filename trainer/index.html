@@ -75,6 +75,10 @@ main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding:c
 main>section:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}
 main>.foot{display:none}
 #scrStart{justify-content:center}
+/* Dec 6: the how-to page (was a PDF). The only screen that scrolls; bigger type for easy reading. */
+#scrHow #howBody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:17px;line-height:1.6;padding-right:4px}
+#scrHow ol{padding-left:24px;margin:6px 0}#scrHow li{margin:6px 0}#scrHow h2{font-size:19px;margin:20px 0 6px}
+#scrHow .panel{font-size:16px}
 #scrStart .kicker{margin-top:0!important}
 #scrStart .panel{font-size:14px;line-height:1.45}
 #scrPick .panel{margin:8px 0}
@@ -137,15 +141,81 @@ ul.missed li{padding:6px 0}
   <div class="rule"></div>
   <p>Say the script. The trainer plays the customer.<br>After each round you get a report and one short drill.</p>
   <div style="margin:28px 0 10px"><button id="btnStart" class="primary big">START</button></div>
+  <div style="margin:0 0 10px"><button id="btnHow">How to use this trainer</button></div>
   <p class="note">After Start, say what to practice: <i>"full role play"</i>, <i>"the inspection, tile home"</i>, or <i>"from the door knock to the start of the company story"</i>.</p>
   <p class="note" id="lastRound"></p>
   <div class="panel" style="text-align:left"><div class="ph">How it works</div>
   — Every line is the exact line from the Word-for-Word Script Guide. Say it this way, every time.<br>
   — Lines you say word for word show fewer words next round, until there is no cue at all. Miss one and it comes back.<br>
   — Anything in <b style="color:#2f6f74">teal</b> is not part of the script: this customer's details, and short BRIDGE lines that smooth the jumps. Not scored.<br>
-  — Works in Chrome or Edge. Allow the microphone when asked. Your scores stay on this device.</div>
+  — On a computer, use Chrome or Edge. iPhone and iPad work too. Allow the microphone when asked. Your scores stay on this device.</div>
   <p class="note" id="micNote" hidden>This browser can't hear you. Use Chrome or Edge, and allow the microphone.</p>
-  <p class="note" id="buildTag" style="opacity:.5;font-size:12px;margin:auto 0 0;padding-top:10px">Version 39 · Dec 6</p>
+  <p class="note" id="buildTag" style="opacity:.5;font-size:12px;margin:auto 0 0;padding-top:10px">Version 40 · Dec 6</p>
+</section>
+
+<section id="scrHow" hidden>
+  <div><button class="howBack">‹ Back to the start page</button></div>
+  <div id="howBody">
+  <p class="kicker" style="margin-top:14px">How to use</p>
+  <h1>JBRx Script Trainer</h1>
+  <div class="rule"></div>
+  <p>You say the script out loud. The trainer listens, plays the customer (Mr. Jones), and shows you how close you were, word for word.</p>
+
+  <h2>Before you start</h2>
+  <ol>
+    <li>Use a quiet room. Hold the phone or sit at the laptop the way you would for a phone call.</li>
+    <li>On a computer, open the link in <b>Chrome</b> or <b>Edge</b>. On an iPhone or iPad, any browser works.</li>
+    <li>Turn the sound up so you can hear Mr. Jones.</li>
+  </ol>
+
+  <h2>Start a round</h2>
+  <ol>
+    <li>Tap <b>START</b>.</li>
+    <li>The first time, it asks to use the microphone. Tap <b>Allow</b>.</li>
+    <li>Pick what to practice. Tap a button, or just say it: <i>“full role play”</i>, <i>“needs assessment”</i>, <i>“the inspection, tile home”</i>, or <i>“from the door knock to the start of the company story”</i>.</li>
+  </ol>
+
+  <h2>Say your lines</h2>
+  <ol>
+    <li>Your line shows on the screen. Say it out loud, at a normal pace.</li>
+    <li>Words turn <b style="color:var(--green)">green</b> as the trainer hears them.</li>
+    <li>When you finish the line, stop talking. Mr. Jones answers, then your next line shows.</li>
+    <li>Need a second to think? Take it. The trainer waits for you in the middle of a line.</li>
+  </ol>
+  <div class="panel"><div class="ph">What the colors mean</div>
+  — <b>Dark words</b> are the script. Say them exactly.<br>
+  — <b style="color:var(--teal2)">Teal words</b> are not the script: this customer's name, the prices, and short BRIDGE notes. They are not scored. Say a price the way you would say it to a customer.<br>
+  — <b>Dots</b> are words the trainer has hidden because you already know that line.</div>
+
+  <h2>The three buttons</h2>
+  <ol>
+    <li><b>Show line</b>: you are stuck. It shows the whole line.</li>
+    <li><b>Skip line</b>: move on. Words you already said still count.</li>
+    <li><b>END</b>: stop the round and get your report.</li>
+  </ol>
+
+  <h2>It gets harder as you learn</h2>
+  <p>Say a line word for word two rounds in a row and next time it shows fewer words. Keep going and it shows none: you say it from memory. Miss a line and the words come back.</p>
+
+  <h2>Your report</h2>
+  <p>At the end you get your score, a score for each section, the lines you missed with the missed words marked, and one short drill to do before the next round. Then tap <b>Role play same section again</b> or <b>Start new role play</b>.</p>
+
+  <h2>Objections</h2>
+  <p>After START, tap <b>Objections</b> to practice the monthly payment too high, the initial investment too high, or a client with concerns after the close. Each one starts with a short teal Setup note that tells you the situation.</p>
+
+  <h2>If something is not working</h2>
+  <ol>
+    <li><b>It does not hear you:</b> tap the microphone button on the screen, and check that you tapped Allow. On a computer, use Chrome or Edge.</li>
+    <li><b>You cannot hear Mr. Jones:</b> turn the volume up, and on an iPhone flip the silent switch off.</li>
+    <li><b>A line will not move on:</b> say the last few words again, or tap Skip line.</li>
+    <li><b>Anything else, or a line that looks wrong:</b> tell Richard Hill. One fix updates the trainer for everyone.</li>
+  </ol>
+
+  <h2>Good to know</h2>
+  <p>Your scores stay on your own phone or computer. Nobody else sees them. Use the same device each time so the trainer remembers which lines you know.</p>
+  <p><b>Put it on your iPhone home screen:</b> open the link in Safari, tap the Share button, then <b>Add to Home Screen</b>.</p>
+  </div>
+  <div style="padding-top:10px"><button class="howBack primary">‹ Back to the start page</button></div>
 </section>
 
 <section id="scrPick" hidden>
@@ -234,7 +304,7 @@ if (store.get('lineMap', 1) < 4) { const mv = o => Object.fromEntries(Object.ent
   mastery = mv(mastery); streak = mv(streak); store.set('mastery2', mastery); store.set('streak', streak); store.set('lineMap', 4) }
 
 // ---------- screens ----------
-function show(id) { for (const s of ['scrStart', 'scrPick', 'scrPlay', 'scrWait', 'scrReport']) $(s).hidden = s !== id; window.scrollTo(0, 0) }
+function show(id) { for (const s of ['scrStart', 'scrHow', 'scrPick', 'scrPlay', 'scrWait', 'scrReport']) $(s).hidden = s !== id; window.scrollTo(0, 0) }
 
 // ---------- speech in ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition
@@ -767,6 +837,8 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btnShow').onclick = showLine
   $('micBtn').onclick = micTap
   $('btnAgain').onclick = () => { listening = true; startRec(); if (!IOS || useDG()) wakeVoice(); onWords = heard; begin(plan.drill ? { drill: plan.drill } : { from: plan.from, to: plan.to, endBefore: plan.endBefore, material: plan.chosen }) }
+  $('btnHow').onclick = () => { show('scrHow'); $('howBody').scrollTop = 0 }
+  document.querySelectorAll('.howBack').forEach(b => b.onclick = () => show('scrStart'))
   $('btnNew').onclick = () => { plan = null; show('scrStart'); window.__checkBuild?.() }
   const pick = $('pickList')
   const buildPick = () => {
@@ -809,7 +881,7 @@ window.__trainer = { parsePick, buildPlan, matchLine, tokens, get state() { retu
 // Dec 5 night: a phone kept showing the old trainer for up to 10 minutes after an update (GitHub Pages lets the browser keep a
 // copy that long). On open, and whenever the tab comes back, compare with the live page and reload if it changed.
 (function () {
-  const mine = 'build-2026-12-06-0625'
+  const mine = 'build-2026-12-06-0635'
   async function check() {
     try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text()
       const m = t.match(/build-\d{4}-\d{2}-\d{2}-\d{4}/); const idle = !document.getElementById('scrStart').hidden   // only from the start page: never mid-round, never while a report is up
