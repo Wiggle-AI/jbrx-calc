@@ -123,7 +123,7 @@ ul.missed li{padding:6px 0}
   <div class="rule"></div>
   <p>Say the script. The trainer plays the customer.<br>After each round you get a report and one short drill.</p>
   <div style="margin:28px 0 10px"><button id="btnStart" class="primary big">START</button></div>
-  <p class="note">After Start, say what to practice: <i>"full role play"</i>, <i>"just the inspection"</i>, or <i>"from the door knock to the start of the company story"</i>.</p>
+  <p class="note">After Start, say what to practice: <i>"full role play"</i>, <i>"the inspection, tile home"</i>, or <i>"from the door knock to the start of the company story"</i>.</p>
   <p class="note" id="lastRound"></p>
   <div class="panel" style="text-align:left"><div class="ph">How it works</div>
   — Every line is the exact line from the Word-for-Word Script Guide. Say it this way, every time.<br>
@@ -281,17 +281,19 @@ function sayDevice(text, end) {
 function parsePick(raw) {
   const s = ' ' + raw.toLowerCase() + ' '
   if (/\b(full|whole|entire|everything|all of it|start to finish)\b/.test(s)) return { from: 1, to: 9, endBefore: false }
+  // Dec 5, Richard: the rep can pick the inspection as a tile home or a fiberglass home. Full role play stays random.
+  const material = /\btile\b/.test(s) ? 'tile' : /\b(fiberglass|fibreglass|fiber glass|enamel|acrylic)\b/.test(s) ? 'fiber' : undefined
   const hits = []
   for (let k = 1; k <= 9; k++) { const m = s.match(STEP_WORDS[k]); if (m) hits.push([m.index, k]) }
   hits.sort((a, b) => a[0] - b[0])
   if (!hits.length) return null
-  if (hits.length === 1) return { from: hits[0][1], to: hits[0][1], endBefore: false }
+  if (hits.length === 1) return { from: hits[0][1], to: hits[0][1], endBefore: false, material }
   const from = hits[0][1], to = hits[hits.length - 1][1]
   const before = /\b(beginning|start) of\b[^.]*$/.test(s.slice(0, hits[hits.length - 1][0] + 1)) || /\b(up to|until|before)\b/.test(s)
-  return { from: Math.min(from, to), to: Math.max(from, to), endBefore: before && to > from }
+  return { from: Math.min(from, to), to: Math.max(from, to), endBefore: before && to > from, material }
 }
 function buildPlan(p) {
-  const material = Math.random() < 0.5 ? 'fiber' : 'tile', moisture = Math.random() < 0.5 ? 'normal' : 'elevated'
+  const material = p.material || (Math.random() < 0.5 ? 'fiber' : 'tile'), moisture = Math.random() < 0.5 ? 'normal' : 'elevated'
   const lines = []
   SCRIPT.forEach((l, n) => {
     if (l.s < p.from || l.s > p.to) return
@@ -302,7 +304,7 @@ function buildPlan(p) {
   const label = p.from === 1 && p.to === 9 && !p.endBefore ? 'Full role play'
     : p.from === p.to ? STEPS[p.from]
     : `${STEPS[p.from]} to ${p.endBefore ? 'the start of ' : ''}${STEPS[p.to]}`
-  return { ...p, lines, label, material, moisture }
+  return { ...p, lines, label, material, moisture, chosen: p.material }
 }
 
 // ---------- matching one line ----------
@@ -350,7 +352,7 @@ function cueCount(n, len) { const lv = lineLevel(n); return lv >= TOP ? 0 : lv =
 function renderLine(got) {
   const n = plan.lines[idx], l = SCRIPT[n], toks = tokens(l.t)
   const show = cueCount(n, toks.length)
-  $('stepTag').textContent = `Step ${l.s} · ${STEPS[l.s]}`
+  $('stepTag').textContent = `Step ${l.s} · ${STEPS[l.s]}` + (l.s === 3 ? (plan.material === 'tile' ? ' · Tile home' : ' · Fiberglass home') : '')
   $('posTag').textContent = `Line ${idx + 1} of ${plan.lines.length}`
   $('cueTag').textContent = ['Full line', 'Most of the line', 'Most of the line', 'Half the line', 'A third of the line', 'First words only', 'No cue: say it from memory'][lineLevel(n)]
   const box = $('lineText'); box.textContent = ''
@@ -537,11 +539,14 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btnSkip').onclick = skipLine
   $('btnShow').onclick = showLine
   $('micBtn').onclick = micTap
-  $('btnAgain').onclick = () => { listening = true; startRec(); onWords = heard; begin({ from: plan.from, to: plan.to, endBefore: plan.endBefore }) }
+  $('btnAgain').onclick = () => { listening = true; startRec(); onWords = heard; begin({ from: plan.from, to: plan.to, endBefore: plan.endBefore, material: plan.chosen }) }
   $('btnNew').onclick = () => { plan = null; show('scrStart') }
   const pick = $('pickList')
   pick.appendChild(Object.assign(document.createElement('button'), { textContent: 'Full role play', onclick: () => pickButton({ from: 1, to: 9 }) }))
-  for (let k = 1; k <= 9; k++) pick.appendChild(Object.assign(document.createElement('button'), { textContent: `${k}. ${STEPS[k]}`, onclick: () => pickButton({ from: k, to: k }) }))
+  for (let k = 1; k <= 9; k++) {
+    if (k === 3) { for (const [m, name] of [['tile', 'Tile'], ['fiber', 'Fiberglass']]) pick.appendChild(Object.assign(document.createElement('button'), { textContent: `3. Inspection: ${name}`, onclick: () => pickButton({ from: 3, to: 3, material: m }) })); continue }
+    pick.appendChild(Object.assign(document.createElement('button'), { textContent: `${k}. ${STEPS[k]}`, onclick: () => pickButton({ from: k, to: k }) }))
+  }
   if (!SR) $('micNote').hidden = false
   const hist = store.get('history', [])
   if (hist.length) $('lastRound').textContent = `Last round: ${hist[hist.length - 1].label}, ${hist[hist.length - 1].pct}% word for word`
