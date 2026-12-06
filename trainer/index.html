@@ -333,9 +333,16 @@ function heard(txt, fin) {
   $('heardLine').textContent = 'Heard: ' + txt.trim().split(/\s+/).slice(-12).join(' ')
   clearTimeout(quietTimer)
   if (m.score >= 0.9 && m.tail) return lineDone(m, toks)
-  // He stopped: a mostly-said line counts after 1.6 s of quiet; a garbled one after 3 s (scored low, so it comes back with more words).
-  if (fin && m.score >= 0.3) quietTimer = setTimeout(() => { if (plan && plan.lines[idx] === n && !speaking) lineDone(matchLine(toks, heardWords), toks) }, m.score >= 0.6 ? 1600 : 3000)
+  // Dec 5, Richard: allow a lot of error at first and less and less as he learns the line.
+  // How much of the line he must say before a pause moves him on, by cue level (full line .. no cue):
+  const lv = lineLevel(n), need = PASS[lv]
+  if (fin && m.score >= need) quietTimer = setTimeout(() => { if (plan && plan.lines[idx] === n && !speaking) lineDone(matchLine(toks, heardWords), toks) }, 1600)
+  // Under the bar: on the early levels a garbled line still moves on after 3 s (counted as missed). On the later levels it
+  // does not move on: after a pause it shows more words (one level back) and waits for him to say it again.
+  else if (fin && lv <= 1 && m.score >= 0.3) quietTimer = setTimeout(() => { if (plan && plan.lines[idx] === n && !speaking) lineDone(matchLine(toks, heardWords), toks) }, 3000)
+  else if (fin && lv >= 2) quietTimer = setTimeout(() => { if (plan && plan.lines[idx] === n && !speaking) { mastery[n] = lv - 1; store.set('mastery', mastery); heardWords = []; renderLine() } }, 2500)
 }
+const PASS = [0.6, 0.7, 0.8, 0.9, 0.95]
 onWords = heard
 async function lineDone(m, toks, skipped = false) {
   clearTimeout(quietTimer)
