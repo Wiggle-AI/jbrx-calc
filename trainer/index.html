@@ -239,10 +239,16 @@ function micProblem() { $('micNote').hidden = false }
 window.__say = (txt, fin = true) => onWords?.(txt, fin)   // test hook
 
 // ---------- speech out ----------
+// iPhone (Dec 5): the customer voice was silent. An iPhone will not play a page's voice while the mic is listening, and only
+// lets a page speak after a tap. So on iPhone: the START tap unlocks the voice first, the mic starts once that is done, and the
+// mic pauses while the customer talks and starts again right after. If the mic does not come back, the Mic tag says so: tap it.
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 function say(text) {
   return new Promise(done => {
     if (!('speechSynthesis' in window)) { $('custLine').textContent = text; return setTimeout(done, 1200) }
     speaking = true
+    let wait = 60
+    if (IOS && rec) { const r = rec; rec = null; micState(false); try { r.abort() } catch { /* none */ } wait = 300 }
     // Dec 5, iPhone: the voice skipped words. Keep the utterance referenced (Safari drops it mid-sentence otherwise), speak at
     // normal speed, and only cancel when something is actually still talking (a cancel right before speaking clips the start).
     const u = new SpeechSynthesisUtterance(text); u.rate = 1; window.__utt = u
@@ -250,7 +256,7 @@ function say(text) {
     if (v) u.voice = v
     const end = () => { if (!speaking) return; speaking = false; quietUntil = Date.now() + 500; if (listening) startRec(); done() }
     u.onend = end; u.onerror = end
-    try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); setTimeout(() => { try { speechSynthesis.speak(u) } catch { end() } }, 60) } catch { end() }
+    try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); setTimeout(() => { try { speechSynthesis.speak(u) } catch { end() } }, wait) } catch { end() }
     setTimeout(() => { if (speaking) end() }, 4000 + text.split(' ').length * 450)
   })
 }
@@ -476,7 +482,8 @@ function localDrill(worst) {
 
 // ---------- start ----------
 // iPhone only lets a page speak once a tap has started speech: say nothing, quietly, inside the START tap.
-function unlockVoice() { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u) } catch { /* no voice */ } }
+function unlockVoice(then) { let done = false; const go = () => { if (!done) { done = true; then?.() } }
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.onend = go; u.onerror = go; window.__utt = u; speechSynthesis.speak(u) } catch { /* no voice */ } setTimeout(go, 700) }
 function askPart() {
   show('scrPick'); $('pickHeard').textContent = 'Listening…'
   listening = true
@@ -487,7 +494,8 @@ function askPart() {
     if (!p) { $('pickHeard').textContent = `“${txt.trim()}”: I didn't catch a part. Try "full role play" or "just the inspection".`; return }
     onWords = heard; begin(p)
   }
-  if (!startRec()) micProblem()
+  if (IOS) { if (!SR) micProblem(); else unlockVoice(() => { if (listening) startRec() }) }
+  else if (!startRec()) micProblem()
 }
 function pickButton(p) { onWords = heard; begin(p) }
 document.addEventListener('DOMContentLoaded', () => {
@@ -496,7 +504,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btnSkip').onclick = skipLine
   $('btnShow').onclick = showLine
   $('micBtn').onclick = micTap
-  $('btnAgain').onclick = () => { listening = true; startRec(); onWords = heard; begin({ from: plan.from, to: plan.to, endBefore: plan.endBefore }) }
+  $('btnAgain').onclick = () => { listening = true; if (IOS) unlockVoice(() => startRec()); else startRec(); onWords = heard; begin({ from: plan.from, to: plan.to, endBefore: plan.endBefore }) }
   $('btnNew').onclick = () => { plan = null; show('scrStart') }
   const pick = $('pickList')
   pick.appendChild(Object.assign(document.createElement('button'), { textContent: 'Full role play', onclick: () => pickButton({ from: 1, to: 9 }) }))
