@@ -1,5 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#152a3f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Script Trainer">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
 <title>JBRx Script Trainer</title><meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Roboto:ital,wght@0,500;0,800;1,500&display=swap" rel="stylesheet">
@@ -63,6 +66,11 @@ ul.missed{list-style:none;padding:0;margin:0}ul.missed li{padding:10px 0;border-
 html,body{height:100%}
 body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 header{flex:none}
+/* Dec 6: installed on the home screen, the page runs under the phone's status bar. A navy strip fills that space (clock and
+   battery show white on it), and the sides and bottom keep clear of the notch and the home bar. */
+body::before{content:"";flex:none;height:env(safe-area-inset-top,0px);background:var(--navy)}
+header{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+main{padding-bottom:calc(clamp(8px,1.5vh,16px) + env(safe-area-inset-bottom,0px)) !important}
 main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding:clamp(8px,2vh,20px) 16px clamp(8px,1.5vh,16px)}
 main>section:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}
 main>.foot{display:none}
@@ -131,7 +139,7 @@ ul.missed li{padding:6px 0}
   <div style="margin:28px 0 10px"><button id="btnStart" class="primary big">START</button></div>
   <p class="note">After Start, say what to practice: <i>"full role play"</i>, <i>"the inspection, tile home"</i>, or <i>"from the door knock to the start of the company story"</i>.</p>
   <p class="note" id="lastRound"></p>
-  <p class="note" id="buildTag" style="opacity:.6">Version Dec 6, 6:01 AM</p>
+  <p class="note" id="buildTag" style="opacity:.6">Version Dec 6, 6:10 AM</p>
   <div class="panel" style="text-align:left"><div class="ph">How it works</div>
   — Every line is the exact line from the Word-for-Word Script Guide. Say it this way, every time.<br>
   — Lines you say word for word show fewer words next round, until there is no cue at all. Miss one and it comes back.<br>
@@ -801,7 +809,7 @@ window.__trainer = { parsePick, buildPlan, matchLine, tokens, get state() { retu
 // Dec 5 night: a phone kept showing the old trainer for up to 10 minutes after an update (GitHub Pages lets the browser keep a
 // copy that long). On open, and whenever the tab comes back, compare with the live page and reload if it changed.
 (function () {
-  const mine = 'build-2026-12-06-0601'
+  const mine = 'build-2026-12-06-0610'
   async function check() {
     try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text()
       const m = t.match(/build-\d{4}-\d{2}-\d{2}-\d{4}/); const idle = !document.getElementById('scrStart').hidden   // only from the start page: never mid-round, never while a report is up
