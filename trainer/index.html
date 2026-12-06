@@ -66,7 +66,7 @@ main>.foot{display:none}
 #scrPick .panel{margin:8px 0}
 #pickList{gap:6px;margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 #pickList button{min-height:38px;padding:6px 12px;font-size:14px}
-#scrPlay .line{flex:1 1 auto;min-height:60px;overflow:hidden}
+#scrPlay .line{flex:1 1 auto;min-height:60px;overflow-y:auto;position:relative}
 #scrPlay .cust,#scrPlay .row{flex:none}
 #scrReport h1{margin:0}
 #scrReport .rule{margin:6px 0 8px}
@@ -77,12 +77,12 @@ main>.foot{display:none}
 .srow .sname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .srow{grid-template-columns:minmax(0,1fr) auto}
 #repWeakRow{margin:6px 0 0!important;font-size:14px}
-#repMissed{flex:1 1 auto;min-height:0;overflow:hidden}
+#repMissed{flex:1 1 auto;min-height:0;overflow-y:auto}
 ul.missed li{padding:6px 0}
-.mline{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}
+.mline{font-size:14px}
 .mwords{margin-top:2px}
 #scrReport .panel{flex:none;margin:8px 0 0;padding:8px 14px}
-.drill{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;white-space:normal}
+.drill{font-size:14px;white-space:pre-wrap;max-height:22vh;overflow-y:auto}
 #scrReport .row{margin-top:10px;flex:none}
 @media (max-width:560px){
  header .kick{display:none} #repSteps{grid-template-columns:1fr 1fr;gap:0 12px} .srow{font-size:12px;padding:3px 0} #scrReport h2{margin:6px 0 2px}
@@ -92,7 +92,7 @@ ul.missed li{padding:6px 0}
  #scrPlay .row{margin-top:10px} .tags{margin-bottom:6px} .prog{margin-bottom:8px}
  #scrReport .row button{flex:1;padding:8px 10px;font-size:14px}
 }
-@media (max-height:620px){#scrStart .panel{display:none} .drill{-webkit-line-clamp:3} #scrReport .score{font-size:28px} #repWeakRow{display:none}}
+@media (max-height:620px){#scrStart .panel{display:none} #scrReport .score{font-size:28px} #repWeakRow{display:none}}
 </style></head>
 <body>
 <header><div class="stepbox">JBRx</div><div class="hd"><div class="kick">Jacuzzi University · Word for word script</div><div class="ttl">Script Trainer</div></div></header>
@@ -125,9 +125,10 @@ ul.missed li{padding:6px 0}
 <section id="scrPlay" hidden>
   <div class="tags"><span class="tag gold" id="playLabel"></span><span class="tag" id="stepTag"></span><span class="tag" id="posTag"></span></div>
   <div class="prog"><i id="progress"></i></div>
-  <div class="tags"><span class="tag teal" id="cueTag"></span><span class="tag" id="afterTag" hidden>Wait for answer</span></div>
+  <div class="tags"><span class="tag teal" id="cueTag"></span><span class="tag" id="afterTag" hidden>Wait for answer</span><button class="tag gold" id="micBtn" style="border:0;min-height:0;cursor:pointer;margin-left:auto">Mic off: tap here</button></div>
   <div class="line" id="lineText"></div>
   <div class="cust" id="cust" hidden><b>Customer said</b><span id="custLine"></span></div>
+  <div class="note" id="heardLine" style="flex:none;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Heard: …</div>
   <div class="row"><div style="display:flex;gap:8px"><button id="btnShow">Show line</button><button id="btnSkip">Skip line</button></div><button id="btnEnd" class="primary">END</button></div>
 </section>
 
@@ -188,17 +189,34 @@ function show(id) { for (const s of ['scrStart', 'scrPick', 'scrPlay', 'scrWait'
 // ---------- speech in ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition
 let onWords = null
+// Dec 5, iPhone test: the line never turned green. Causes fixed here: the recognizer was stopped and started again between
+// screens and while the customer spoke, and iPhone browsers only allow a fresh start from a tap. Now ONE recognizer is started
+// by the START tap and kept running; while the customer talks its words are ignored instead of stopping it. The old
+// recognizer's end event can no longer wipe out a new one. Finished phrases are passed on once each (iPhone repeats them).
+let quietUntil = 0
 function startRec() {
   if (!SR) return false
   if (rec) return true
-  rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true
-  rec.onresult = e => { if (speaking) return; let txt = ''; for (let i = e.resultIndex; i < e.results.length; i++) txt += e.results[i][0].transcript + ' '; onWords?.(txt, e.results[e.results.length - 1].isFinal) }
-  rec.onend = () => { rec = null; if (listening) setTimeout(startRec, 150) }
-  rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { listening = false; micProblem() } }
-  try { rec.start() } catch { /* already started */ }
+  const me = new SR(); rec = me; me.lang = 'en-US'; me.continuous = true; me.interimResults = true
+  let finals = 0
+  me.onstart = () => micState(true)
+  me.onresult = e => {
+    if (rec !== me) return
+    let fin = '', live = ''
+    for (let i = finals; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal && i === finals) { fin += r[0].transcript + ' '; finals = i + 1 } else live += r[0].transcript + ' ' }
+    if (speaking || Date.now() < quietUntil) return
+    if (fin.trim()) onWords?.(fin, true)
+    if (live.trim()) onWords?.(live, false)
+  }
+  me.onend = () => { if (rec !== me) return; rec = null; micState(false); if (listening) setTimeout(startRec, 150) }
+  me.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { listening = false; micProblem() } }
+  try { me.start() } catch { /* already started */ }
   return true
 }
-function stopRec() { listening = false; try { rec?.abort() } catch { /* none */ } rec = null }
+function stopRec() { listening = false; const r = rec; rec = null; micState(false); try { r?.abort() } catch { /* none */ } }
+// Tap the mic tag to start hearing again (a tap is what iPhone needs).
+function micState(on) { const b = document.getElementById('micBtn'); if (!b) return; b.textContent = on ? 'Mic on' : 'Mic off: tap here'; b.className = 'tag ' + (on ? 'teal' : 'gold') }
+function micTap() { listening = true; const r = rec; rec = null; try { r?.abort() } catch { /* none */ } startRec() }
 function micProblem() { $('micNote').hidden = false }
 window.__say = (txt, fin = true) => onWords?.(txt, fin)   // test hook
 
@@ -206,11 +224,11 @@ window.__say = (txt, fin = true) => onWords?.(txt, fin)   // test hook
 function say(text) {
   return new Promise(done => {
     if (!('speechSynthesis' in window)) { $('custLine').textContent = text; return setTimeout(done, 1200) }
-    speaking = true; try { rec?.abort() } catch { /* none */ }
+    speaking = true
     const u = new SpeechSynthesisUtterance(text); u.rate = 1.02
     const v = speechSynthesis.getVoices().find(v => /en(-|_)US/i.test(v.lang) && /female|samantha|zira|jenny|aria/i.test(v.name)) || speechSynthesis.getVoices().find(v => /en(-|_)US/i.test(v.lang))
     if (v) u.voice = v
-    const end = () => { speaking = false; if (listening) startRec(); done() }
+    const end = () => { if (!speaking) return; speaking = false; quietUntil = Date.now() + 500; if (listening) startRec(); done() }
     u.onend = end; u.onerror = end
     try { speechSynthesis.cancel(); speechSynthesis.speak(u) } catch { end() }
     setTimeout(() => { if (speaking) end() }, 9000)
@@ -265,7 +283,7 @@ function matchLine(lineToks, heard) {
 // ---------- the role play ----------
 function begin(p) {
   plan = buildPlan(p); idx = 0; results = []; finished = false
-  heardWords = []; $('cust').hidden = true; $('custLine').textContent = ''
+  heardWords = []; $('cust').hidden = true; $('custLine').textContent = ''; $('heardLine').textContent = 'Heard: …'; micState(!!rec)
   $('playLabel').textContent = plan.label
   show('scrPlay'); listening = true
   if (!startRec()) micProblem()
@@ -293,12 +311,12 @@ function renderLine(got) {
   $('progress').style.width = `${Math.round(idx / plan.lines.length * 100)}%`
   fitLine()
 }
-// Long lines shrink to fit the box, so the page never scrolls.
+// Long lines keep their size; the line box scrolls inside, following the last word he said.
 function fitLine() {
   const box = $('lineText'); if (!box || box.offsetParent === null) return
-  box.style.fontSize = ''
-  let px = parseFloat(getComputedStyle(box).fontSize)
-  while (box.scrollHeight > box.clientHeight + 1 && px > 11) { px -= 1; box.style.fontSize = px + 'px' }
+  const said = box.querySelectorAll('.said'); const last = said[said.length - 1]
+  if (!said.length) box.scrollTop = 0
+  else if (last.offsetTop + last.offsetHeight > box.scrollTop + box.clientHeight - 30) box.scrollTop = last.offsetTop - 40
 }
 try { new ResizeObserver(() => fitLine()).observe(document.getElementById('lineText')) } catch { addEventListener('resize', fitLine) }
 function heard(txt, fin) {
@@ -312,6 +330,7 @@ function heard(txt, fin) {
   let m = matchLine(toks, live)
   if (fin) { const again = matchLine(toks, words); if (again.score > m.score) { m = again; heardWords = words.slice() } }
   renderLine(m.got)
+  $('heardLine').textContent = 'Heard: ' + txt.trim().split(/\s+/).slice(-12).join(' ')
   clearTimeout(quietTimer)
   if (m.score >= 0.9 && m.tail) return lineDone(m, toks)
   // He stopped: a mostly-said line counts after 1.6 s of quiet; a garbled one after 3 s (scored low, so it comes back with more words).
@@ -352,7 +371,7 @@ async function writeReport() {
   const bySteps = {}
   for (const r of results) (bySteps[r.s] ??= []).push(r.score)
   const steps = Object.entries(bySteps).map(([s, xs]) => ({ s: +s, pct: Math.round(xs.reduce((a, b) => a + b, 0) / xs.length * 100), n: xs.length }))
-  const worst = [...results].filter(r => r.score < 0.95).sort((a, b) => a.score - b.score).slice(0, 3)
+  const worst = [...results].filter(r => r.score < 0.95).sort((a, b) => a.score - b.score).slice(0, 5)
   $('repLabel').textContent = plan.label + (done < plan.lines.length ? ` (ended at line ${done} of ${plan.lines.length})` : '')
   $('repScore').textContent = `${overall}%`
   const st = $('repSteps'); st.textContent = ''
@@ -388,12 +407,7 @@ async function writeReport() {
     } catch { $('repDrill').textContent = drill }
   }
 }
-// Show only the missed lines that fit, so the report never scrolls.
-function fitReport() {
-  const ml = $('repMissed'); const items = [...ml.children]; items.forEach(li => li.hidden = false)
-  for (let i = items.length - 1; i > 0 && ml.scrollHeight > ml.clientHeight + 1; i--) items[i].hidden = true
-}
-addEventListener('resize', () => { if (!$('scrReport').hidden) fitReport() })
+function fitReport() { $('repMissed').scrollTop = 0 }
 function localDrill(worst) {
   if (!worst.length) return 'Run this part again. Lines you said word for word will show fewer words next time.'
   const r = worst[0]
@@ -410,17 +424,18 @@ function askPart() {
     if (!fin) return
     const p = parsePick(txt)
     if (!p) { $('pickHeard').textContent = `“${txt.trim()}”: I didn't catch a part. Try "full role play" or "just the inspection".`; return }
-    stopRec(); onWords = heard; begin(p)
+    onWords = heard; begin(p)
   }
   if (!startRec()) micProblem()
 }
-function pickButton(p) { stopRec(); onWords = heard; begin(p) }
+function pickButton(p) { onWords = heard; begin(p) }
 document.addEventListener('DOMContentLoaded', () => {
   $('btnStart').onclick = askPart
   $('btnEnd').onclick = () => finish()
   $('btnSkip').onclick = skipLine
   $('btnShow').onclick = showLine
-  $('btnAgain').onclick = () => { onWords = heard; begin({ from: plan.from, to: plan.to, endBefore: plan.endBefore }) }
+  $('micBtn').onclick = micTap
+  $('btnAgain').onclick = () => { listening = true; startRec(); onWords = heard; begin({ from: plan.from, to: plan.to, endBefore: plan.endBefore }) }
   $('btnNew').onclick = () => { plan = null; show('scrStart') }
   const pick = $('pickList')
   pick.appendChild(Object.assign(document.createElement('button'), { textContent: 'Full role play', onclick: () => pickButton({ from: 1, to: 9 }) }))
