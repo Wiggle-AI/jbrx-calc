@@ -81,7 +81,9 @@ main>section:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:colum
 main>.foot{display:none}
 /* Dec 6: centered content that did not fit spilled up over the header. Now the spare room is split above the title and above
    the version line; with no spare room it starts at the top and scrolls. */
-#scrStart{justify-content:flex-start;overflow-y:auto}
+#scrStart{justify-content:flex-start;overflow:hidden}
+/* One page, no page scroll (Richard, Dec 6): when the screen is short, only the How it works box shrinks and scrolls inside. */
+#scrStart>*{flex:none}#scrStart>.panel{flex:0 1 auto;min-height:70px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 /* Dec 6: the how-to page (was a PDF). The only screen that scrolls; bigger type for easy reading. */
 #scrHow #howBody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:17px;line-height:1.6;padding-right:4px}
 #scrHow ol{padding-left:24px;margin:6px 0}#scrHow li{margin:6px 0}#scrHow h2{font-size:19px;margin:20px 0 6px}
@@ -157,13 +159,12 @@ ul.missed li{padding:6px 0}
   — Anything in <b style="color:#2f6f74">teal</b> is not part of the script: this customer's details, and short BRIDGE lines that smooth the jumps. Not scored.<br>
   — On a computer, use Chrome or Edge. iPhone and iPad work too. Allow the microphone when asked. Your scores stay on this device.</div>
   <p class="note" id="micNote" hidden>This browser can't hear you. Use Chrome or Edge, and allow the microphone.</p>
-  <p class="note" id="buildTag" style="opacity:.5;font-size:12px;margin:auto 0 0;padding-top:10px">Version 41 · Dec 6</p>
+  <p class="note" id="buildTag" style="opacity:.5;font-size:12px;margin:auto 0 0;padding-top:10px">Version 42 · Dec 6</p>
 </section>
 
 <section id="scrHow" hidden>
-  <div><button class="howBack">‹ Back to the start page</button></div>
   <div id="howBody">
-  <p class="kicker" style="margin-top:14px">How to use</p>
+  <p class="kicker" style="margin-top:4px">How to use</p>
   <h1>JBRx Script Trainer</h1>
   <div class="rule"></div>
   <p>You say the script out loud. The trainer listens, plays the customer (Mr. Jones), and shows you how close you were, word for word.</p>
@@ -888,7 +889,7 @@ window.__trainer = { parsePick, buildPlan, matchLine, tokens, get state() { retu
 // Dec 5 night: a phone kept showing the old trainer for up to 10 minutes after an update (GitHub Pages lets the browser keep a
 // copy that long). On open, and whenever the tab comes back, compare with the live page and reload if it changed.
 (function () {
-  const mine = 'build-2026-12-06-0645'
+  const mine = 'build-2026-12-06-0655'
   async function check() {
     try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text()
       const m = t.match(/build-\d{4}-\d{2}-\d{2}-\d{4}/); const idle = !document.getElementById('scrStart').hidden   // only from the start page: never mid-round, never while a report is up
