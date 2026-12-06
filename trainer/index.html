@@ -153,13 +153,8 @@ ul.missed li{padding:6px 0}
   <div style="margin:0 0 10px"><button id="btnHow">How to use this trainer</button></div>
   <p class="note">After Start, say what to practice: <i>"full role play"</i>, <i>"the inspection, tile home"</i>, or <i>"from the door knock to the start of the company story"</i>.</p>
   <p class="note" id="lastRound"></p>
-  <div class="panel" style="text-align:left"><div class="ph">How it works</div>
-  — Every line is the exact line from the Word-for-Word Script Guide. Say it this way, every time.<br>
-  — Lines you say word for word show fewer words next round, until there is no cue at all. Miss one and it comes back.<br>
-  — Anything in <b style="color:#2f6f74">teal</b> is not part of the script: this customer's details, and short BRIDGE lines that smooth the jumps. Not scored.<br>
-  — On a computer, use Chrome or Edge. iPhone and iPad work too. Allow the microphone when asked. Your scores stay on this device.</div>
   <p class="note" id="micNote" hidden>This browser can't hear you. Use Chrome or Edge, and allow the microphone.</p>
-  <p class="note" id="buildTag" style="opacity:.5;font-size:12px;margin:auto 0 0;padding-top:10px">Version 42 · Dec 6</p>
+  <p class="note" id="buildTag" style="opacity:.5;font-size:12px;margin:auto 0 0;padding-top:10px">Version 43 · Dec 6</p>
 </section>
 
 <section id="scrHow" hidden>
@@ -889,7 +884,7 @@ window.__trainer = { parsePick, buildPlan, matchLine, tokens, get state() { retu
 // Dec 5 night: a phone kept showing the old trainer for up to 10 minutes after an update (GitHub Pages lets the browser keep a
 // copy that long). On open, and whenever the tab comes back, compare with the live page and reload if it changed.
 (function () {
-  const mine = 'build-2026-12-06-0655'
+  const mine = 'build-2026-12-06-0700'
   async function check() {
     try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text()
       const m = t.match(/build-\d{4}-\d{2}-\d{2}-\d{4}/); const idle = !document.getElementById('scrStart').hidden   // only from the start page: never mid-round, never while a report is up
