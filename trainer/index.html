@@ -81,8 +81,11 @@ main>.foot{display:none}
 ul.missed li{padding:6px 0}
 .mline{font-size:14px}
 .mwords{margin-top:2px}
+.mline .miss{color:var(--red);text-decoration:underline;text-decoration-thickness:2px}
+.dline{margin-top:8px;font:italic 500 15px/1.5 Roboto;color:#fff}
+.dline .miss{color:var(--gold);text-decoration:underline;text-decoration-thickness:2px}
 #scrReport .panel{flex:none;margin:8px 0 0;padding:8px 14px}
-.drill{font-size:14px;white-space:pre-wrap;max-height:22vh;overflow-y:auto}
+.drill{font-size:14px;white-space:normal;max-height:30vh;overflow-y:auto}
 #scrReport .row{margin-top:10px;flex:none}
 @media (max-width:560px){
  header .kick{display:none} #repSteps{grid-template-columns:1fr 1fr;gap:0 12px} .srow{font-size:12px;padding:3px 0} #scrReport h2{margin:6px 0 2px}
@@ -265,6 +268,12 @@ function buildPlan(p) {
 
 // ---------- matching one line ----------
 // How much of the line has been said in order: the line's words matched in sequence against what was heard (a few words may be skipped).
+// A word counts if it is the same word, the same word with a different ending (mention / mentioned), or one letter off.
+const stem = w => w.length > 4 ? w.replace(/(ing|ed|es|s|ly)$/, '') : w
+function lev(a, b) { if (Math.abs(a.length - b.length) > 3) return 9; const d = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t } } return d[b.length] }
+const close = (a, b, n) => a.length >= 6 && lev(a, b) <= n
+const same = (h, k) => h === k || (h.length > 3 && stem(h) === stem(k)) || (k.length >= 4 && lev(h, k) <= 1)
 function matchLine(lineToks, heard) {
   const keys = lineToks.map(keyOf)
   const got = new Array(keys.length).fill(false)
@@ -272,7 +281,12 @@ function matchLine(lineToks, heard) {
   for (let k = 0; k < keys.length; k++) {
     if (keys[k] === null) { got[k] = true; continue }
     if (!keys[k]) { got[k] = true; continue }
-    for (let j = h; j < Math.min(heard.length, h + 6); j++) if (heard[j] === keys[k]) { got[k] = true; h = j + 1; break }
+    let hit = false
+    for (let j = h; j < Math.min(heard.length, h + 6); j++) if (same(heard[j], keys[k])) { got[k] = true; h = j + 1; hit = true; break }
+    // Speech apps split or join words ("bathroom model" for "Bath Remodel"): compare two words run together.
+    if (!hit && keys[k + 1]) { const two = keys[k] + keys[k + 1]
+      for (let j = h; j < Math.min(heard.length, h + 6); j++) {
+        if (close(heard[j] + (heard[j + 1] ?? ''), two, Math.max(2, Math.floor(two.length * 0.28))) || close(heard[j], two, 1)) { got[k] = got[k + 1] = true; h = j + (close(heard[j], two, 1) ? 1 : 2); k++; break } } }
   }
   const real = keys.filter(k => k).length || 1
   const said = keys.filter((k, i) => k && got[i]).length
@@ -349,7 +363,7 @@ async function lineDone(m, toks, skipped = false) {
   const n = plan.lines[idx], l = SCRIPT[n]
   const clean = t => t.replace(/^[^A-Za-z0-9$]+|[^A-Za-z0-9%]+$/g, '')
   const missed = toks.filter((t, i) => !m.got[i] && !isSlot(t)).map(clean).filter(Boolean)
-  results.push({ n, s: l.s, score: skipped ? 0 : m.score, missed: skipped ? toks.filter(t => !isSlot(t)).map(clean) : missed, skipped })
+  results.push({ n, s: l.s, got: skipped ? [] : m.got, score: skipped ? 0 : m.score, missed: skipped ? toks.filter(t => !isSlot(t)).map(clean) : missed, skipped })
   const lv = lineLevel(n)
   mastery[n] = skipped || m.score < 0.8 ? Math.max(0, lv - 1) : m.score >= 0.95 ? Math.min(4, lv + 1) : lv
   store.set('mastery', mastery)
@@ -367,7 +381,7 @@ function skipLine() { const n = plan.lines[idx]; lineDone({ got: [], score: 0 },
 // ---------- report ----------
 function finish() {
   // Ended mid-line: the words he got out on that line still count.
-  if (plan && idx < plan.lines.length && heardWords.length) { const n = plan.lines[idx], toks = tokens(SCRIPT[n].t), m = matchLine(toks, heardWords); results.push({ n, s: SCRIPT[n].s, score: m.score, missed: toks.filter((t, i) => !m.got[i] && !isSlot(t)), skipped: false }) }
+  if (plan && idx < plan.lines.length && heardWords.length) { const n = plan.lines[idx], toks = tokens(SCRIPT[n].t), m = matchLine(toks, heardWords); results.push({ n, s: SCRIPT[n].s, got: m.got, score: m.score, missed: toks.filter((t, i) => !m.got[i] && !isSlot(t)), skipped: false }) }
   finished = true; stopRec(); speechSynthesis?.cancel()
   show('scrWait')
   setTimeout(writeReport, 900)
@@ -396,25 +410,43 @@ async function writeReport() {
   const ml = $('repMissed'); ml.textContent = ''
   if (!worst.length) { const li = document.createElement('li'); li.textContent = 'Every line was word for word. Nice work.'; ml.appendChild(li) }
   for (const r of worst) {
-    const li = document.createElement('li'); const line = SCRIPT[r.n].t
-    const b = document.createElement('div'); b.className = 'mline'; b.textContent = `“${line}”`
-    const w = document.createElement('div'); w.className = 'mwords'; w.textContent = r.skipped ? 'Skipped' : `Missed: ${r.missed.slice(0, 12).join(' ')}`
-    li.appendChild(b); li.appendChild(w); ml.appendChild(li)
+    const li = document.createElement('li')
+    const b = markedLine(r, 'mline'); li.appendChild(b)
+    const toks = tokens(SCRIPT[r.n].t), real = toks.filter(t => !isSlot(t)).length
+    const w = document.createElement('div'); w.className = 'mwords'
+    w.textContent = r.skipped ? 'Skipped' : `${r.missed.length} of ${real} words missed (in red)`
+    li.appendChild(w); ml.appendChild(li)
   }
   const drill = localDrill(worst)
-  $('repDrill').textContent = drill
+  showDrill(worst)
   show('scrReport')
   fitReport()
   const hist = store.get('history', []); hist.push({ at: Date.now(), label: plan.label, pct: overall }); store.set('history', hist.slice(-50))
   if (RELAY_URL && worst.length) {
-    $('repDrill').textContent = drill + '\n\nWriting your coaching note…'
+    $('repDrill').append('\n\nWriting your coaching note…')
     try {
       const r = await fetch(RELAY_URL, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ action: 'trainer', part: plan.label, overall, steps: steps.map(x => `Step ${x.s} ${STEPS[x.s]}: ${x.pct}%`), missed: worst.map(r => ({ line: SCRIPT[r.n].t, missed: r.missed.join(' ') })) }) })
-      const j = await r.json(); $('repDrill').textContent = j.ok && j.text ? j.text : drill
-    } catch { $('repDrill').textContent = drill }
+      const j = await r.json(); if (j.ok && j.text) $('repDrill').textContent = j.text; else showDrill(worst)
+    } catch { showDrill(worst) }
   }
 }
 function fitReport() { $('repMissed').scrollTop = 0 }
+// The script line with the words he missed marked, so the misses read in place.
+function markedLine(r, cls) {
+  const d = document.createElement('div'); d.className = cls; const toks = tokens(SCRIPT[r.n].t)
+  d.append('“'); toks.forEach((t, i) => { const sp = document.createElement('span'); sp.textContent = t
+    if (!isSlot(t) && !(r.got && r.got[i])) sp.className = 'miss'; d.appendChild(sp); if (i < toks.length - 1) d.append(' ') }); d.append('”'); return d
+}
+function showDrill(worst) {
+  const el = $('repDrill'); el.textContent = ''
+  if (!worst.length) { el.textContent = localDrill(worst); return }
+  const r = worst[0], clean = t => t.replace(/^[^A-Za-z0-9$]+|[^A-Za-z0-9%]+$/g, '')
+  const toks = tokens(SCRIPT[r.n].t), runs = []; let cur = []
+  toks.forEach((t, i) => { if (!isSlot(t) && !(r.got && r.got[i])) cur.push(clean(t)); else if (cur.length) { runs.push(cur.join(' ')); cur = [] } }); if (cur.length) runs.push(cur.join(' '))
+  el.append(r.skipped ? 'Your drill: the first line above (you skipped it). Read it once out loud, then say it twice from memory.'
+    : `Your drill: the first line above, your toughest one. Read it once out loud, then say it twice from memory. Nail the red words: `)
+  if (!r.skipped) { const b = document.createElement('b'); b.style.color = 'var(--gold)'; b.textContent = runs.map(x => `“${x}”`).join(', '); el.appendChild(b); el.append('.') }
+}
 function localDrill(worst) {
   if (!worst.length) return 'Run this part again. Lines you said word for word will show fewer words next time.'
   const r = worst[0]
