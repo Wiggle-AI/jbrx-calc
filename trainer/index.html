@@ -455,7 +455,10 @@ function localDrill(worst) {
 }
 
 // ---------- start ----------
+// iPhone only lets a page speak once a tap has started speech: say nothing, quietly, inside the START tap.
+function unlockVoice() { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u) } catch { /* no voice */ } }
 function askPart() {
+  unlockVoice()
   show('scrPick'); $('pickHeard').textContent = 'Listening…'
   listening = true
   onWords = (txt, fin) => {
@@ -474,7 +477,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btnSkip').onclick = skipLine
   $('btnShow').onclick = showLine
   $('micBtn').onclick = micTap
-  $('btnAgain').onclick = () => { listening = true; startRec(); onWords = heard; begin({ from: plan.from, to: plan.to, endBefore: plan.endBefore }) }
+  $('btnAgain').onclick = () => { unlockVoice(); listening = true; startRec(); onWords = heard; begin({ from: plan.from, to: plan.to, endBefore: plan.endBefore }) }
   $('btnNew').onclick = () => { plan = null; show('scrStart') }
   const pick = $('pickList')
   pick.appendChild(Object.assign(document.createElement('button'), { textContent: 'Full role play', onclick: () => pickButton({ from: 1, to: 9 }) }))
