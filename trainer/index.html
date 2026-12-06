@@ -253,7 +253,7 @@ function micStream() {
 function startDG() {
   if (dg && dg.alive) return true
   window.__dgMode = true
-  const me = dg = { alive: true, ws: null, stream: dg?.stream || null, ctx: dg?.ctx || null, node: null, ka: null }
+  const me = dg = { alive: true, ws: null, stream: dg?.stream || null, ctx: dg?.ctx || voiceCtx || null, node: null, ka: null }
   // Both of these must start inside the tap (iPhone rule): the mic, and the sound engine used to read it.
   if (!me.ctx) { const AC = window.AudioContext || window.webkitAudioContext; me.ctx = new AC() }
   me.ctx.resume?.()
@@ -306,22 +306,35 @@ const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform 
 // iPhone/iPad: the phone's own hearing goes deaf when the page plays any sound, so there the reply shows as text only
 // (until the Deepgram hearing is switched on, which lets sound and mic run together).
 const VOICE_FILES = window.VOICE || {}
-const audioCache = {}
-function voiceFor(text) { const f = VOICE_FILES[text]; if (!f) return null; return audioCache[f] ??= Object.assign(new Audio(f), { preload: 'auto' }) }
-function preloadReplies(line) { for (const r of line?.r || []) voiceFor(r) }
+// iPhone, 8:48 PM test: no customer voice. A sound file only plays on an iPhone if a tap started it, so the replies now play
+// through one sound engine that the START tap switches on (the same one Deepgram reads the mic with) and stays on.
+const decoded = {}
+let voiceCtx = null
+function wakeVoice() {
+  try { const AC = window.AudioContext || window.webkitAudioContext
+    voiceCtx = voiceCtx || dg?.ctx || new AC(); if (dg && !dg.ctx) dg.ctx = voiceCtx; voiceCtx.resume?.()
+    const b = voiceCtx.createBuffer(1, 1, 22050), src = voiceCtx.createBufferSource(); src.buffer = b; src.connect(voiceCtx.destination); src.start(0) } catch { /* no sound engine */ }
+}
+function loadVoice(text) {
+  const f = VOICE_FILES[text]; if (!f || !voiceCtx) return null
+  return decoded[f] ??= fetch(f).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => voiceCtx.decodeAudioData(a, ok, no))).catch(() => { delete decoded[f]; return null })
+}
+function preloadReplies(line) { for (const r of line?.r || []) loadVoice(r) }
 function say(text) {
   return new Promise(done => {
     if (IOS && !useDG()) { setTimeout(done, 400); return }
     speaking = true
     const end = () => { if (!speaking) return; speaking = false; quietUntil = Date.now() + 400; if (listening) startRec(); done() }
-    const a = voiceFor(text)
-    if (a) {
-      a.onended = end; a.onerror = () => sayDevice(text, end)
-      try { a.currentTime = 0; const p = a.play(); if (p) p.catch(() => sayDevice(text, end)) } catch { sayDevice(text, end) }
-      setTimeout(() => { if (speaking) end() }, 9000)
-      return
-    }
-    sayDevice(text, end)
+    const p = loadVoice(text)
+    if (!p) return sayDevice(text, end)
+    let started = false
+    p.then(buf => {
+      if (!buf || !speaking) return sayDevice(text, end)
+      voiceCtx.resume?.(); const src = voiceCtx.createBufferSource(); src.buffer = buf; src.connect(voiceCtx.destination)
+      src.onended = end; src.start(0); started = true
+      setTimeout(() => { if (speaking) end() }, buf.duration * 1000 + 1500)
+    })
+    setTimeout(() => { if (!started && speaking) sayDevice(text, end) }, 2500)
   })
 }
 function sayDevice(text, end) {
@@ -589,6 +602,7 @@ function askPart() {
   // iPhone, 8 PM test: speaking anything before the mic starts leaves the mic deaf. So the mic always starts first, in the tap.
   // 8:06 PM test: waking the voice right after the mic, or switching the phone to play-and-record, left the mic deaf too. Undone.
   if (!startRec()) micProblem()
+  if (!IOS || useDG()) wakeVoice()
 }
 function pickButton(p) { onWords = heard; begin(p) }
 document.addEventListener('DOMContentLoaded', () => {
@@ -597,7 +611,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btnSkip').onclick = skipLine
   $('btnShow').onclick = showLine
   $('micBtn').onclick = micTap
-  $('btnAgain').onclick = () => { listening = true; startRec(); onWords = heard; begin({ from: plan.from, to: plan.to, endBefore: plan.endBefore, material: plan.chosen }) }
+  $('btnAgain').onclick = () => { listening = true; startRec(); if (!IOS || useDG()) wakeVoice(); onWords = heard; begin({ from: plan.from, to: plan.to, endBefore: plan.endBefore, material: plan.chosen }) }
   $('btnNew').onclick = () => { plan = null; show('scrStart') }
   const pick = $('pickList')
   pick.appendChild(Object.assign(document.createElement('button'), { textContent: 'Full role play', onclick: () => pickButton({ from: 1, to: 9 }) }))
