@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JBRx Script Trainer</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Roboto:ital,wght@0,500;0,800;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#152a3f;--ink:#1d2b3a;--gold:#c09730;--teal:#64ab9a;--tealbg:#eef7f7;--teal2:#2f6f74;--line:#d9e6e6;--muted:#5b6b78;--red:#b3412f;--green:#2e7d5b;--yellow:#c09730;--paper:#ffffff;--page:#f4f6f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.55 Inter,system-ui,sans-serif}
+header{background:var(--navy);color:#fff;display:flex;align-items:stretch}
+header .stepbox{background:var(--gold);color:var(--navy);padding:10px 16px;font:800 13px/1.1 Roboto;letter-spacing:.18em;display:flex;align-items:center}
+header .hd{padding:10px 16px}
+header .kick{font:500 11px/1.2 Roboto;letter-spacing:.2em;text-transform:uppercase;opacity:.8}
+header .ttl{font:800 20px/1.2 Roboto}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+.kicker{font:500 11px/1.2 Roboto;letter-spacing:.2em;text-transform:uppercase;color:var(--teal2);margin:0 0 6px}
+h1{font:800 30px/1.15 Roboto;color:var(--navy);margin:0 0 6px}
+h2{font:800 18px/1.2 Roboto;color:var(--teal2);margin:22px 0 8px}
+.sub{color:var(--teal2);font:800 16px Roboto;margin:0 0 14px}
+.rule{height:2px;background:var(--gold);margin:12px 0 16px}
+.panel{background:var(--tealbg);border-left:4px solid var(--teal);padding:12px 16px;margin:14px 0}
+.panel.dark{background:var(--navy);color:#fff;border-left-color:var(--gold)}
+.panel .ph{font:800 11px Roboto;letter-spacing:.18em;text-transform:uppercase;margin-bottom:6px;color:var(--teal2)}
+.panel.dark .ph{color:#fff}
+button{font:500 15px Inter;border:1px solid var(--navy);background:#fff;color:var(--navy);padding:10px 16px;border-radius:4px;cursor:pointer;min-height:44px}
+button.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+button.big{font:800 18px Roboto;letter-spacing:.2em;padding:16px 56px}
+.center{text-align:center}
+.tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.tag{font:500 11px Roboto;letter-spacing:.14em;text-transform:uppercase;padding:4px 10px;background:var(--tealbg);color:var(--teal2)}
+.tag.gold{background:var(--gold);color:var(--navy)}
+.tag.teal{background:var(--teal);color:#fff}
+.line{background:#fff;border:1px solid var(--line);border-left:4px solid var(--navy);padding:16px 18px;font:italic 500 20px/1.55 Roboto;color:var(--navy);min-height:96px}
+.line .said{color:var(--green)}
+.line .slot{color:var(--muted);font-style:normal;font-family:Inter;font-size:15px}
+.line .hid{color:#b8c4cc;letter-spacing:.1em}
+.line .nocue{color:var(--muted);font-style:normal;font-family:Inter;font-size:16px}
+.cust{margin-top:12px;background:var(--tealbg);padding:10px 14px;border-left:4px solid var(--teal)}
+.cust b{font:500 11px Roboto;letter-spacing:.16em;text-transform:uppercase;color:var(--teal2);display:block}
+.prog{height:4px;background:var(--line);margin:0 0 14px}.prog i{display:block;height:100%;background:var(--gold);width:0}
+.row{display:flex;gap:8px;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.score{font:800 44px/1 Roboto;color:var(--navy)}
+.srow{display:grid;grid-template-columns:1fr 52px;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.srow .spct{text-align:right;font-weight:500}
+.srow .sbar{grid-column:1/3;height:6px;background:var(--line)}.srow .sbar i{display:block;height:100%}
+.sbar i.g{background:var(--green)}.sbar i.y{background:var(--yellow)}.sbar i.r{background:var(--red)}
+ul.missed{list-style:none;padding:0;margin:0}ul.missed li{padding:10px 0;border-bottom:1px solid var(--line)}
+.mline{font:italic 500 15px/1.5 Roboto;color:var(--navy)}.mwords{font-size:13px;color:var(--red);margin-top:4px}
+.drill{white-space:pre-wrap}
+#pickList{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px}
+#pickList button{text-align:left}
+.note{font-size:13px;color:var(--muted)}
+.foot{font:500 10px Roboto;letter-spacing:.2em;text-transform:uppercase;color:var(--teal2);text-align:right;margin-top:28px}
+@media (max-width:560px){.line{font-size:18px}h1{font-size:25px}button.big{padding:14px 40px}}
+</style></head>
+<body>
+<header><div class="stepbox">JBRx</div><div class="hd"><div class="kick">Jacuzzi University · Word for word script</div><div class="ttl">Script Trainer</div></div></header>
+<main>
+
+<section id="scrStart" class="center">
+  <p class="kicker" style="margin-top:28px">Jacuzzi University | Sales designer training</p>
+  <h1>Word-for-Word Script Trainer</h1>
+  <p class="sub">JBRx</p>
+  <div class="rule"></div>
+  <p>Say the script. The trainer plays the customer.<br>After each round you get a report and one short drill.</p>
+  <div style="margin:28px 0 10px"><button id="btnStart" class="primary big">START</button></div>
+  <p class="note">After Start, say what to practice: <i>"full role play"</i>, <i>"just the inspection"</i>, or <i>"from the door knock to the start of the company story"</i>.</p>
+  <p class="note" id="lastRound"></p>
+  <div class="panel" style="text-align:left"><div class="ph">How it works</div>
+  — Every line is the exact line from the Word-for-Word Script Guide. Say it this way, every time.<br>
+  — Lines you say word for word show fewer words next round, until there is no cue at all. Miss one and it comes back.<br>
+  — Works in Chrome or Edge. Allow the microphone when asked. Your scores stay on this device.</div>
+  <p class="note" id="micNote" hidden>This browser can't hear you. Use Chrome or Edge, and allow the microphone.</p>
+</section>
+
+<section id="scrPick" hidden>
+  <p class="kicker">Choose your part</p>
+  <h1>What do you want to practice?</h1>
+  <div class="panel dark"><div class="ph">Say it</div><span id="pickHeard">Listening…</span></div>
+  <p class="note">Or tap one:</p>
+  <div id="pickList"></div>
+</section>
+
+<section id="scrPlay" hidden>
+  <div class="tags"><span class="tag gold" id="playLabel"></span><span class="tag" id="stepTag"></span><span class="tag" id="posTag"></span></div>
+  <div class="prog"><i id="progress"></i></div>
+  <div class="tags"><span class="tag teal" id="cueTag"></span><span class="tag" id="afterTag" hidden>Wait for answer</span></div>
+  <div class="line" id="lineText"></div>
+  <div class="cust" id="cust" hidden><b>Customer said</b><span id="custLine"></span></div>
+  <div class="row"><div style="display:flex;gap:8px"><button id="btnShow">Show line</button><button id="btnSkip">Skip line</button></div><button id="btnEnd" class="primary">END</button></div>
+</section>
+
+<section id="scrWait" class="center" hidden>
+  <h1 style="margin-top:60px">Role play finished</h1>
+  <p class="sub">Generating report…</p>
+</section>
+
+<section id="scrReport" hidden>
+  <p class="kicker">Role play report</p>
+  <h1 id="repLabel"></h1>
+  <div class="rule"></div>
+  <div style="display:flex;align-items:baseline;gap:12px"><span class="score" id="repScore"></span><span>word for word</span></div>
+  <h2>By section</h2><div id="repSteps"></div>
+  <p style="margin-top:10px" id="repWeakRow"><b>Work on most:</b> <span id="repWeak"></span></p>
+  <h2>Lines you missed</h2><ul class="missed" id="repMissed"></ul>
+  <div class="panel dark"><div class="ph">Your drill before the next round</div><div class="drill" id="repDrill"></div></div>
+  <div class="row"><button id="btnAgain" class="primary">Role play same section again</button><button id="btnNew">Start new role play</button></div>
+</section>
+
+<div class="foot">Jacuzzi University | JBRx Word-for-Word Script Guide</div>
+</main>
+<script>window.SCRIPT=[{"s": 1, "t": "Mrs. Jones? Hi, Mrs. Jones! I'm [your name] with Jacuzzi Bath Remodel. Thank you for inviting us into your home!"}, {"s": 1, "t": "Mrs. Jones, did anyone from my office mention what I would be covering with you today?", "r": ["Yes, they said you'd give us a free estimate."]}, {"s": 1, "t": "My purpose today is to help determine what you would like to have done and what you need to have done. If we can help, I'll give you an exact quote on what your investment would be, that way you will have a simple plan to make a decision. If we can't help, we will point you in the right direction. Fair enough?", "r": ["Sounds good.", "Fair enough."]}, {"s": 1, "t": "In the meantime, I would like to get your opinion on what you like and what you don't like. This way I don't waste your time on things you are not interested in. Is there somewhere we can sit, perhaps the kitchen table?", "r": ["Sure, the kitchen table works."]}, {"s": 2, "t": "As we get started, I mentioned I would like to get your opinion on a few things… Is it ok if I take some notes while we chat? Also, Jacuzzi would like me to note that this appointment today will be recorded for quality assurance, training and client experience purposes.", "r": ["Sure, go ahead."]}, {"s": 2, "t": "Who referred you to Jacuzzi or how did you find out about us?", "r": ["We saw an ad online.", "A neighbor told us about you."]}, {"s": 2, "t": "Why did you choose Jacuzzi Bath Remodel for this project?", "r": ["We've always heard good things about Jacuzzi."]}, {"s": 2, "t": "How long have you owned your home?", "r": ["About twelve years."]}, {"s": 2, "t": "Do you plan to stay in your home long-term?", "r": ["Yes, we plan to stay."]}, {"s": 2, "t": "What issues with your current bath would you like to address?", "r": ["The tub is hard to step over, and it's hard to keep clean."]}, {"s": 2, "t": "How long have you been experiencing these issues?", "r": ["A couple of years now."]}, {"s": 2, "t": "What has kept you from starting this project sooner?", "r": ["Mostly just the cost."]}, {"s": 2, "t": "What time frame were you looking at to get the project started?", "r": ["Sometime in the next few months."]}, {"s": 2, "t": "Have you done any other home improvement projects in the past?", "r": ["We redid the kitchen a few years ago."]}, {"s": 2, "t": "How was that experience?", "r": ["It went okay."]}, {"s": 2, "t": "Are there any other home projects you're considering for the future?", "r": ["Maybe the deck someday."]}, {"s": 2, "t": "Have you spoken with any other companies about your bathroom?", "r": ["No, not yet."]}, {"s": 2, "t": "What materials did they show you?", "r": ["They showed us some acrylic and some tile."]}, {"s": 2, "t": "What did you like?", "r": ["The acrylic looked clean."]}, {"s": 2, "t": "What didn't you like?", "r": ["The price was a lot."]}, {"s": 2, "t": "So that I can maximize our time and speak to those things which matter most to you, when you make your final decision, what exactly will you be looking for in a company?", "r": ["Quality and a fair price."]}, {"s": 2, "t": "You shared a lot of great information with me. If there is anything you have forgotten or we have not discussed, feel free to ask me at any time. From what you've told me so far, it sounds like this project is well within our scope of work, but I won't know until I see your bathroom. Let's all go take a look at your bath to see how we can help. By the way, if I see something that maybe you were not aware of, is it alright with you if I bring it to your attention?", "r": ["No, I think that's everything."]}, {"s": 3, "t": "Earlier you mentioned [blank] is what got you thinking about this project. Now that I am here, I can see what you mean [blank]."}, {"s": 3, "t": "I would assume this is the first thing we need to address?", "r": ["Yes."]}, {"s": 3, "t": "Are we swapping like for like?", "r": ["Yes, a shower instead of the tub."]}, {"s": 3, "t": "Shower curtain rod or door?", "r": ["A glass door."]}, {"s": 3, "t": "Adding a window trim kit or ceiling panel?", "r": ["No, we're fine there."]}, {"s": 3, "t": "How much storage space do you need?", "r": ["A couple of shelves would be nice."]}, {"s": 3, "t": "Seats, grab bars, handhelds, or mats?", "r": ["A grab bar and a seat."]}, {"s": 3, "t": "Would you mind if I stepped into the tub so that I can do an inspection?", "r": ["Sure, go ahead."]}, {"s": 3, "t": "How long have you been dealing with this water damage along the leg of your tub? That is concerning, I'll investigate this further during my measure."}, {"s": 3, "t": "Out of curiosity, do you find your bathroom hard to clean? Let me put your mind at ease: this isn't from a lack of effort on your part. It comes down to the material."}, {"s": 3, "t": "Older, builder-grade, or lower-quality tubs and shower pans like this have a thin enamel finish, and every time you take a shower or scrub these surfaces when cleaning, it wears down the enamel a little more. Once that finish is gone, the surface underneath is porous, so dirt and soap scum soak in instead of sitting on top. At that point, no cleaner is going to get it out.", "c": "fiber"}, {"s": 3, "t": "Can you feel the difference? The area that's been exposed to wear, cleaners, and daily use has lost some of its original smooth finish, while the protected area still reflects the original factory surface.", "c": "fiber"}, {"s": 3, "t": "Tile has the same problem, just in a different place: the grout. Grout is porous, so it holds on to moisture, and that's exactly where biogrowth likes to grow. Over time it stains, cracks and starts letting water get behind the tile and into the wall. That's why cleaning grout feels like a job that never ends.", "c": "tile"}, {"s": 3, "t": "Does that match what you've been seeing in your bathroom?", "r": ["Yes, it does."]}, {"s": 3, "t": "This is exactly why most people are no longer choosing tile for their wet space. They just don't offer permanent solutions when remodeling a bathroom.", "c": "tile"}, {"s": 3, "t": "I would imagine if you invested in your bathroom, you would want products that don't deteriorate over time, correct?", "r": ["Yes, of course."]}, {"s": 3, "t": "We don't expect the corners to be square, really, no house is, but I'll make a note of that and explain how we address unsquared walls a little later."}, {"s": 3, "t": "What I notice here is that the tub/pan is no longer level. Does it fully drain, or do you notice that water pools after you are done using it?", "r": ["Sometimes water sits by the drain."]}, {"s": 3, "t": "That just lets us know that the water isn't properly draining like it should because it is no longer level."}, {"s": 3, "t": "Before we talk about the new shower, I want to inspect the area we're going to be working in. One of the tools we use is a moisture meter."}, {"s": 3, "t": "Are you familiar with a moisture meter? It tells us how much moisture is behind your walls, even when the surface looks perfectly fine. If I put it on my skin, it reads moisture, but on this wall, it doesn't."}, {"s": 3, "t": "Have you noticed any leaks, soft spots, peeling paint, staining, loose caulking, or musty odors in this bathroom?", "r": ["No, nothing I've noticed."]}, {"s": 3, "t": "First, I'm going to check an area that's typically dry, so we have something to compare against."}, {"s": 3, "t": "This gives us a baseline. Every material reads differently, so what's important is comparing similar surfaces and looking for significant changes."}, {"s": 3, "t": "Now I'm checking the areas most likely to be exposed to water. These are the spots where moisture can sometimes find its way behind the wall system."}, {"s": 3, "t": "These readings are very consistent with our dry comparison area.", "c": "normal"}, {"s": 3, "t": "That's good news because it suggests there are no obvious signs of elevated moisture in the accessible areas we tested today.", "c": "normal"}, {"s": 3, "t": "Of course, we won't know exactly what's behind the existing shower until it's removed, but based on today's inspection, I'm not finding any immediate concerns.", "c": "normal"}, {"s": 3, "t": "This area is showing a higher reading than our baseline.", "c": "elevated"}, {"s": 3, "t": "Let me verify that reading and check the surrounding area.", "c": "elevated"}, {"s": 3, "t": "We're seeing elevated moisture levels here. Now, that doesn't automatically mean there's mold, rot, or an active leak, but it does tell us this area deserves a closer look.", "c": "elevated"}, {"s": 3, "t": "Interesting. What room is on the other side of this wall? Do you mind if I take a reading on that wall?", "c": "elevated", "r": ["That's the hallway."]}, {"s": 3, "t": "We had a lot of moisture behind the shower wall, but the good news is it hasn't penetrated this area yet.", "c": "elevated"}, {"s": 3, "t": "Is this an outside wall? If it gets chilly when you're showering during the winter, the issue could be moisture behind the tile. Moisture can pass through grout and accumulate behind the wall surface. When temperatures outside get very cold, that moisture cools down and transfers the cold through the wall, making the shower area feel noticeably colder. That's likely what you're feeling.", "c": "elevated"}, {"s": 3, "t": "What I believe is happening is water is getting through your walls. When water gets behind the walls, that can lead to biogrowth. Because the bathroom can be a humid environment, biogrowth can grow rapidly once it starts. It will spread fast and use your home as a food source. There is no way of stopping it until you stop the moisture from entering and get behind the walls and replace the wet materials currently there.", "c": "elevated"}, {"s": 3, "t": "When was the last time this was sealed? I'm just curious because fiberglass units expand and contract with temperature changes and daily use. Over time, that movement can cause the unit to pull away from the wall or create small gaps in the caulking. When water splashes into those gaps, it can get behind the wall, and that can lead to water damage behind your walls.", "c": "fiber"}, {"s": 3, "t": "Where would you typically put your hand? Would it make sense to put a grab bar there?", "r": ["Right here. Yes, a grab bar would help."]}, {"s": 3, "t": "When you are getting back out of the tub, do you put your hand for leverage on any of these walls?", "r": ["Yes, on that wall."]}, {"s": 3, "t": "I'll need around five minutes to take pictures and measurements. You are welcome to stay and help me if you'd like."}, {"s": 3, "t": "I've completed my measurements; would you mind showing me to your water shut-off valves?", "r": ["Sure, follow me."]}, {"s": 3, "t": "When was the last time you turned this off? Wow, that's something most homeowners don't think about until they need them. One thing I'd recommend is exercising those shut-off valves at least once a year to make sure they're working properly."}, {"s": 3, "t": "Their purpose is simple: if a water line ever breaks or starts leaking, you can quickly shut the water off and help prevent major damage to your home."}, {"s": 3, "t": "A good habit is to test your shut-off valves at the same time you test your smoke detectors. By tying the two together, it's much easier to remember, and you'll have peace of mind knowing both are working when you need them."}, {"s": 3, "t": "What's that? How long has that been there? Good thing you called us out."}, {"s": 3, "t": "I think I have everything I need. Why don't we go sit back down at the kitchen table, and we can go over everything quickly. Sounds fair?", "r": ["Sounds good."]}, {"s": 3, "t": "Our goal isn't just to give you a bathroom that looks great. The important thing is identifying and addressing any issues before covering them up with a beautiful new shower."}, {"s": 3, "t": "We want to make sure everything underneath is in good condition, so your investment performs the way it's supposed to for years to come. That's why we complete inspections like this before making recommendations."}, {"s": 3, "t": "Let me show you exactly what I found."}, {"s": 3, "t": "Based on today's inspection: Here's what we know. Here's anything that may need further investigation. Here's how that affects my recommendation for your new shower."}, {"s": 3, "t": "Starting with the appearance, we noted [blank]. You also mentioned that [blank] is something you'd like to change."}, {"s": 3, "t": "From a functional standpoint, we found [blank]. How has that affected you when using the bathroom?", "r": ["It's been hard to get in and out."]}, {"s": 3, "t": "Looking at the condition of the wet area, we observed [blank]. Let me show you exactly where we noted those concerns so you can see what we're discussing."}, {"s": 3, "t": "For accessibility and safety, we noted [blank]. You mentioned [blank], so that's something we'll want to address in the design."}, {"s": 3, "t": "Do you see why it's important that we understand what's happening behind the walls before we install a new system?", "r": ["Yes, I do."]}, {"s": 3, "t": "Is it safe to say we discovered some issues you need to take care of?", "r": ["Yes."]}, {"s": 3, "t": "Remember back in school when we used to get letter grades A–F? What grade would you give your bathroom?", "r": ["Probably a C."]}, {"s": 3, "t": "Any reason you wouldn't give it an A or B, Mr. Jones?", "r": ["It's just old and hard to use."]}, {"s": 3, "t": "Any reason you wouldn't give it an A or B, Mrs. Jones?", "r": ["It's hard to keep clean."]}, {"s": 3, "t": "Of everything we reviewed, which concern matters most to you?", "r": ["Getting in and out safely."]}, {"s": 3, "t": "So, is putting this off any longer really an option?", "r": ["No, not really."]}, {"s": 3, "t": "Just so I understand, for us to provide the right solution for your bathroom, these are the most important things to you. Is that right?", "r": ["Yes, that's right."]}, {"s": 3, "t": "Did I capture that correctly, or is there anything else that's important to you?", "r": ["Yes, you got it."]}, {"s": 4, "t": "One big question everyone has about remodeling their bathroom is… what is it going to cost? Now, after we design your bathroom, I'll price it out to the penny, but for now I can share with you some of the ways we do pricing."}, {"s": 4, "t": "The first quote will be valid for an entire year. After we looked over the bathroom condition report, you convinced me that addressing this as soon as possible is important to you, so I'll also show you our current promotion which runs through the end of the month. I also may have some unadvertised savings available if you decide Jacuzzi is the right fit for you."}, {"s": 4, "t": "Before we talk any more about pricing, let me show you exactly why so many homeowners choose us, and then you can decide if we are right for you."}, {"s": 4, "t": "One thing homeowners tell us is that they want to understand their options and what each costs. According to Harvard's Joint Center for Housing Studies, the home remodeling industry is a $300 billion industry. Of that amount, what percentage do you believe is spent fixing contractor mistakes, completing unfinished work, or addressing jobs that were abandoned altogether?", "r": ["Yes."]}, {"s": 4, "t": "What makes you say that? [blank]"}, {"s": 4, "t": "That was a pretty good guess. The actual number is 40%, or about $120 billion annually."}, {"s": 4, "t": "Have you or anyone you know experienced something like that?", "r": ["Yes, my sister had a bad contractor."]}, {"s": 4, "t": "Would it surprise you to learn that only about 30% of people are satisfied with the work performed?", "r": ["Not really, no."]}, {"s": 4, "t": "Because of this, contractors are the number one source of complaints according to the Better Business Bureau. That's more than used car dealers, insurance companies, and phone/internet providers."}, {"s": 4, "t": "One reason for this is that if I lined up 100 contractors along that wall, after one year, only 50 would still be in business. After five years, only four would remain."}, {"s": 4, "t": "How confident are you that you could choose one of those four?", "r": ["Not very confident."]}, {"s": 4, "t": "Knowing all this: When are you going to know if you made the right decision with this project? Not until after it is installed. What the industry has taught us is that multiple bids do not work; otherwise, one would expect to see better numbers. Ultimately, the success or failure of your project depends entirely on the company that you choose."}, {"s": 4, "t": "People are looking for a company they can trust, a company that will stand behind its work, with a good warranty and complete your project at an affordable cost."}, {"s": 4, "t": "If you found a company that offered all these things, is it safe to assume that is the company that you would go with?", "r": ["Yes."]}, {"s": 4, "t": "How can you protect yourself from these problems?", "r": ["I'm not sure."]}, {"s": 4, "t": "Let me share with you now about how Jacuzzi is different and the experience you would have with us."}, {"s": 4, "t": "Jacuzzi has been around for over 100 years, transforming many major industries and becoming a trusted household name."}, {"s": 4, "t": "In the 1940s, Candido Jacuzzi developed the J-300 pump for hydrotherapy to relieve pain for his son who suffered from rheumatoid arthritis."}, {"s": 4, "t": "In the 1950s, Jacuzzi designed the jetted bath, which led to the modern hot tub."}, {"s": 4, "t": "In the 2000s, Jacuzzi Brand is the world-recognized leader in hydrotherapy massage, with products sold in over 60 countries."}, {"s": 4, "t": "Today, Jacuzzi Bath Remodel brings the trusted Jacuzzi legacy into the modern bathroom."}, {"s": 4, "t": "We combine a brand homeowners have known and relied on for generations with professionally installed bath and shower solutions designed around their lifestyle and needs."}, {"s": 4, "t": "That gives us a unique advantage. We're not asking clients to trust an unfamiliar company or product. The Jacuzzi name already stands for quality, innovation, and a commitment to helping people relax, recover, and enjoy their homes."}, {"s": 4, "t": "When we walk through the door, we're bringing more than a new shower or bath. We're bringing over 100 years of brand recognition, innovation, and consumer trust into every home we serve."}, {"s": 4, "t": "For homeowners, that's confidence that they're investing in a company with a proven history, industry-leading products, and a reputation that's been built over generations."}, {"s": 4, "t": "The industry standard is when you have work done on your home, the person you give the check to is a general contractor. They get the material from a wholesaler then get a subcontractor to do the installation. When something goes wrong, you're going to call the person you gave the check to and they are going to say I didn't install it, call the subcontractor. The subcontractor is going to say I didn't manufacture it, so call them. The manufacturer is going to say it was fine when it left their facility. This is the dreaded \"Contractor's Handshake.\""}, {"s": 4, "t": "With Jacuzzi, there is no divided responsibility. We design the project, manufacture it, install, and service everything for you."}, {"s": 4, "t": "Looking at these two ways of installing in your home, which option would you prefer for your home?", "r": ["The Jacuzzi way."]}, {"s": 4, "t": "To follow that up, would you allow a company that does not do it the Jacuzzi way to install in your home?", "r": ["No."]}, {"s": 4, "t": "The crew coming to your home are our Certified Master Installers. To earn that title, they must pass a criminal background check, which eliminates most applicants right away. Then they complete factory training to meet our strict installation standards. What surprises many people is that though the average bathroom remodel can take up to two weeks or more, because of our master installers' expertise, we are often able to install a bathroom in just a few days."}, {"s": 4, "t": "Because of that training and accountability, we can back their work with a lifetime labor warranty — something virtually unheard of in this industry. Most companies offer 30 days. New home construction often lasts just one year. And some companies give what we jokingly call the 'taillight warranty' — once you see their taillights disappear, so does your coverage."}, {"s": 4, "t": "We're so confident in the quality of our products and value we provide that we put it in writing. If, after choosing Jacuzzi for your project, within 30 days, you find a written quote for a comparable product that includes the same warranty, equivalent materials, and installation performed in the same manner by a licensed and insured professional certified contractor, Jacuzzi Bath Remodel will not only match the written price but also pay you an additional $200 upon completion of your project by Jacuzzi Bath Remodel."}, {"s": 4, "t": "We can offer a true lifetime labor warranty because we use highly trained, in-house installers who are held to the highest standard."}, {"s": 4, "t": "Do you have any questions on our installation process or our Certified Master Installers?", "r": ["No, that all makes sense."]}, {"s": 4, "t": "Let me ask you one more question: Would you allow someone to come out and work on your largest investment that didn't have the same qualifications?", "r": ["No, I wouldn't."]}, {"s": 4, "t": "Great! Based on what we've discussed about Jacuzzi, are we a company that you would feel comfortable working with?", "r": ["Yes."]}, {"s": 4, "t": "Thank you for that trust you have placed in Jacuzzi. Would you mind sharing what in particular makes you feel comfortable about working with us?", "r": ["The name, and the installation process."]}, {"s": 4, "t": "Now let's get to the fun stuff… what are my options and what will it cost me?", "r": ["Yes, let's see it."]}, {"s": 5, "t": "Imagine if there was a major plumbing failure, and the entire bathroom was destroyed. The vanity, flooring, toilet, shower, plumbing, everything had to be replaced. Insurance comes out, assesses the damage, and writes you a check. How much would you hope your insurance company would pay you?", "r": ["Probably about twenty thousand."]}, {"s": 5, "t": "Are you familiar with Kelley Blue Book?", "r": ["Yes."]}, {"s": 5, "t": "Have you ever used it when buying or selling a vehicle?", "r": ["Yes, when we bought our car."]}, {"s": 5, "t": "Did you find it to be a helpful resource?", "r": ["Yes, it was."]}, {"s": 5, "t": "Most people do because it gives them a reliable benchmark for understanding value."}, {"s": 5, "t": "Well, there is a similar resource available when it comes to home improvement projects. It's called the Cost vs. Value Report."}, {"s": 5, "t": "Each year, they survey contractors, real estate professionals, and appraisers across the country to determine the most popular home improvement projects, their average costs, and the return on investment homeowners can expect."}, {"s": 5, "t": "Realtors reference this report, and Consumer Reports cites it whenever it reports what it costs to remodel any part of the home with a general contractor. Even those HGTV remodeling shows that are popular, anytime they share what it costs to remodel any part of your home they'll always cite Cost vs. Value."}, {"s": 5, "t": "One thing that's remained consistent since the report began in 1986 is that bathroom remodeling has always been on the list. That's because it's one of the most popular and impactful improvements homeowners can make."}, {"s": 5, "t": "According to the 2025 Cost vs. Value Report, the national average cost for a general contractor to remodel an upscale bathroom is $81,612, while a standard bathroom remodel is $26,138."}, {"s": 5, "t": "Obviously, every project is different, and your investment will depend on the size of the room, the materials selected, and the scope of work involved. But most homeowners find their project falls somewhere between those two numbers."}, {"s": 5, "t": "Now, let's take a look at the different options available and compare them because many people are surprised to find that the #1 predictor of cost isn't how much you pay upfront for your bathroom, but the products that are used and how long they last, before you need to remodel again. So let's look at the most common options and we can compare them against the things you told me are most important to you: appearance, ease of cleaning, durability, and warranty protection. That way, you can decide which solution provides the best overall value for your home and your family."}, {"s": 5, "t": "The first option you have to consider is to do nothing – now, this sounds like the cheapest and easiest option available, but it is actually the costliest in the long run, not to mention that you have to deal with out-of-date styles, bath problems that don't fix themselves and will most likely get worse – you could of course look at doing some temporary repairs or caulking, but at the end of the day, the damage only gets worse and the cost will not go down – I think you spent enough time earlier convincing me that \"doing nothing\" is NOT an option…is that right?", "r": ["No, we don't want to do nothing."]}, {"s": 5, "t": "Most people view fiberglass as expensive because it is porous and usually only lasts a few years before it starts to stain, discolor, and sometimes even crack. Even though it is cheap up front, it is often the most expensive option because it just doesn't last and will need to be redone soon."}, {"s": 5, "t": "Earlier, you mentioned that you'd prefer not to need to do this project again in a few years. With that in mind, how important is long-term durability to you compared with saving money upfront?", "r": ["Yes."]}, {"s": 5, "t": "Another option is Re-Ground Acrylic and Plastics. You'll find these recycled material systems offered by many remodeling companies, often at very different price points. The problem people often have with this option is it's often difficult to clean and it stains, because it's porous. Also, it often has limited warranties, so if something goes wrong, even if the product is covered, you have to pay someone to install it."}, {"s": 5, "t": "Earlier, you shared some concerns about durability, maintenance, and making the right long-term decision. Would you agree that the best value isn't necessarily the lowest price, but rather getting the product, installation, and warranty that best addresses those concerns?", "r": ["Yes."]}, {"s": 5, "t": "Tile and manufactured stone are what most people picture for a custom look. Tile offers the most design flexibility, and manufactured stone offers a premium natural-stone appearance, often around $30,000 or more."}, {"s": 5, "t": "Both come with the same trade-offs: a longer installation, ongoing grout or sealing maintenance, and they're only as good as the waterproofing behind them. Grout is porous, so it discolors and can let water into your walls, and stone needs regular sealing."}, {"s": 5, "t": "Earlier, you mentioned you want to reduce maintenance and make cleaning easier. Would it be fair to say tile and stone aren't the right fit for you?", "r": ["Yes."]}, {"s": 5, "t": "We've reviewed the primary options and discussed how each aligns with the priorities you've shared. From our conversation, it sounds like you're looking for a solution that: • Looks great and fits the style of your home • Is easy to clean and maintain • Delivers long-term durability • Comes with a warranty you can understand and feel confident relying on."}, {"s": 5, "t": "Does that accurately summarize what's most important to you?", "r": ["Yes, it does."]}, {"s": 5, "t": "If I could show you a system specifically designed to address those priorities, would you be open to taking a look?", "r": ["Sure."]}, {"s": 5, "t": "Then we can compare its features, installation, warranty, and price — and you can decide whether the value makes sense for your home."}, {"s": 6, "t": "Before we dive in, let me set up this demonstration area so you can see and feel the quality of our materials firsthand."}, {"s": 6, "t": "We demo the entire wet space down to the studs, removing and disposing of the existing shower or bath, inspecting rough space and studs for wood rot and water damage, and addressing as necessary."}, {"s": 6, "t": "We update all plumbing: a new P-trap, new mixing valve, and updated PEX-b plumbing within the wet space."}, {"s": 6, "t": "We place the shower pan or tub, adhering it to the floor with our proprietary Dowsil system. The base and drain are tested and leveled before and after installation."}, {"s": 6, "t": "We install OSB backer board using our Surebond adhesion system, essentially turning the entire space into one giant stud."}, {"s": 6, "t": "Our patented Triple Lock Seal is placed in all corners to prevent moisture from getting behind the system."}, {"s": 6, "t": "Once completed, our installers create custom wall templates to cut your wall system on-site, for a custom, perfect fit."}, {"s": 6, "t": "Your selected fixtures are installed, placed exactly to the height of your choosing."}, {"s": 6, "t": "The OSB backer board allows for custom placement of your selected accessories."}, {"s": 6, "t": "Our systems include two Corner Prairie Shelves, two safety grab bars, 16 inch and 24 inch, and everything is protected by our Lifetime Warranty on both material and labor."}, {"s": 6, "t": "Let's start with the biggest piece – our wall panels. Not all acrylic is created equal. Many companies use recycled or reground acrylics/plastics, which can become brittle and prone to cracking over time. Ours, however, is made from 100% First Run Virgin Acrylic, meaning it's incredibly durable and won't fade, chip, or peel. Plus, it's American-made for quality assurance."}, {"s": 6, "t": "And while acrylic itself is non-porous, that doesn't automatically mean it resists mold and mildew – it just makes it easier to clean. That's where our Stay-Clean Technology with Silver Ion Protection comes in."}, {"s": 6, "t": "This antimicrobial technology prevents bacteria and mildew from growing, making it incredibly easy to maintain. No need for harsh chemicals – just a bit of vinegar and water or mild soap does the trick."}, {"s": 6, "t": "Our top layer is made of cross-linked acrylic, which will not fade, chip, stain, crack or discolor. It's thermoformed to the exact size needed for your space, ensuring a perfect fit with no pooling or standing water, and our pans are rated to over 1,500lbs."}, {"s": 6, "t": "Your new shower pan will have the Jacuzzi logo right here on the front. It's a small detail that represents something important: we're proud to stand behind everything we do."}, {"s": 6, "t": "Industry-standard shower pans don't display the manufacturer's name. That way you won't know who to contact for warranty claims. With Jacuzzi, you'll know who made your pan and who to contact if you ever need support. Your shower pan is covered by our lifetime warranty."}, {"s": 6, "t": "All of our bases are water tested for proper drainage before leaving our factory. Plus, we mold a skid resistant texture into our bases for safety, so it never wears away, making it less likely for you to slip and fall. This is why our design is built to last – resistant to water, stable under pressure, and safe for everyday use."}, {"s": 6, "t": "Now, let's talk about how we keep everything watertight. Most companies use standard caulk at the seams, which isn't actually waterproof. Over time, it absorbs moisture, dries out, expands, contracts – and cracks, leading to leaks and biological growth. Have you ever had to re-caulk your own shower/bath?", "r": ["Okay."]}, {"s": 6, "t": "That's exactly the problem we solve with our Triple Lock Seal Technology. Instead of caulk, we use a Proprietary SureBond Adhesion System and a Proprietary Seam-Lock, infused with our Silver Ion – Stay Clean Technology, that fuses the walls together with a chemical bond, creating a permanent, leak-proof seal. No cracking, no re-caulking, no headaches."}, {"s": 6, "t": "Even in the highly unlikely event of a seam failure, our built-in Hydro Seal redirects any moisture back into the shower pan, protecting your walls and subfloor. This is why we are willing to offer a lifetime warranty for product and labor, because we know that our system is not going to fail."}, {"s": 6, "t": "Would you ever want to invest in products that didn't come with these lifetime warranties that give you peace of mind?", "r": ["No."]}, {"s": 6, "t": "Now that you've seen the system and how it's put together, what do you think about it?", "r": ["I like it."]}, {"s": 6, "t": "What do you like most about the Jacuzzi system?", "r": ["How easy it is to clean."]}, {"s": 6, "t": "Now, let's design your new Shower system."}, {"s": 6, "t": "Ok, here's your new shower/bath. What do you think?", "r": ["I love it."]}, {"s": 6, "t": "Is there any feature our bath system is missing that you are looking for?", "r": ["No, I don't think so."]}, {"s": 6, "t": "What are your favorite features or benefits?", "r": ["The grab bars and the seat."]}, {"s": 6, "t": "Is there anything you'd take away?", "r": ["No."]}, {"s": 6, "t": "Just to recap, you like Jacuzzi? And you like our in-house, certified installers? You also like the design of your new shower/bath? And you believe the Jacuzzi product addresses [blank]? Is there anything we have left out?", "r": ["Yes."]}, {"s": 6, "t": "So, everything is there, and this is everything that you want? Excellent!"}, {"s": 6, "t": "So, other than affordability, would there be any reason you wouldn't want us to place you into the production schedule now?", "r": ["No."]}, {"s": 6, "t": "I'm sorry, maybe I wasn't clear. I am not asking you to commit, we don't even know what the investment is yet. What I am asking is, since you said this is the system you want, if you feel comfortable with the offer and want to proceed, could we proceed?", "r": ["Okay, no then."]}, {"s": 7, "t": "Ok great! I'm going to need just a couple minutes to enter everything into our system for your quote and complete our pricing guide which I will go over with you in detail."}, {"s": 7, "t": "All right, let's see what we are looking at as far as the numbers are concerned. Remember how our pricing works?", "r": ["Yes."]}, {"s": 7, "t": "So, I'm going to show you an exact quote that is good for a year. No savings, discounts or promotions. What you do with that is up to you."}, {"s": 7, "t": "Now earlier, you told me that this is not only a project you've wanted but it's now a project you need to have done as soon as possible. We have a promotion going on right now that is time sensitive, so I will show you what those savings mean."}, {"s": 7, "t": "Finally, I'll show you our Scheduling Rewards Program which, should you qualify, could save you some additional money should you decide to move forward with this project while I'm here, but again, that one is totally up to you."}, {"s": 7, "t": "Any questions? … Now, I would like to just dot my I's and cross my T's to make sure we have included everything you want.", "r": ["No questions. Sounds good."]}, {"s": 8, "t": "This quote is prepared for Jones, on [date], for [blank], by [your name]."}, {"s": 8, "t": "Included in this quote is the Jacuzzi Way which includes everything we've discussed: Your Exact Quote. Certified Master Install Team. Repair/Replace Sub-Floor and Wall Prep. Precision Cut, Custom Fit System. Custom Accessory Placement. Dedicated Client Care Team. Code Compliant Installation Process. Complete Removal & Haul Away. Update Plumbing. Patented Jacuzzi Wall System. Complete Clean Up. Comprehensive Client Protection Plan."}, {"s": 8, "t": "To include our Lifetime Warranty on not only Material but also our Labor."}, {"s": 8, "t": "As far as what we will be doing, we will come out and install the system you've designed which includes:"}, {"s": 8, "t": "All for only $22,764.", "r": ["Hmm."]}, {"s": 8, "t": "If you don't mind me asking, what were you kind of hoping this project was going to be?", "r": ["Maybe around fifteen thousand."]}, {"s": 8, "t": "Ok, that is not a bad guess for not knowing before I got here, but knowing what you know now, would you really expect all this taken care of for only [blank]?", "r": ["No, I can see the value."]}, {"s": 8, "t": "So you can see the value?", "r": ["Yes."]}, {"s": 8, "t": "If this project had been [blank], you would probably be telling me to go ahead and get things started, wouldn't you?", "r": ["Yes, probably."]}, {"s": 8, "t": "Great thing is we do have that promotion going on right now. Let me show you what that savings would mean for you."}, {"s": 8, "t": "When you do this, you're going to do it when you get the best value. What I mean by that is you won't call me back to spend more money, would you?", "r": ["No, I wouldn't."]}, {"s": 8, "t": "Right now, with the promotion, that would save you $3,595."}, {"s": 8, "t": "So, instead of the $22,764 that's going to save you $3,595 bringing everything down to only $19,169."}, {"s": 8, "t": "Now there are two ways people move forward with the project. We have some people that have the money set aside and they give us half down now and the other half upon completion."}, {"s": 8, "t": "Most of our clients, however, take advantage of one of our Freedom Flex Programs. One of our available programs gets your project started for as little as a 20% initial investment of $3,834 and a monthly investment of only $219."}, {"s": 8, "t": "When you guys do it, would you write a cheque for it, or would you like to take advantage of one of our funding options?", "r": ["We'd probably finance it."]}, {"s": 8, "t": "Ok, so here's what we will do next. I'll go ahead and get the agreement started for review; we'll collect your initial investment and secure your investment approval. This should only take a couple minutes."}, {"s": 8, "t": "I can understand. When you do decide to move forward, which of our investment options works best for your budget?", "r": ["The monthly option."]}, {"s": 8, "t": "OK, so you two know your budget better than I do, does the MONTHLY investment fit into your budget?", "r": ["Yes, it does."]}, {"s": 8, "t": "As far as the initial investment goes, does that fit your budget?", "r": ["It's a little high."]}, {"s": 8, "t": "What initial investment amount would have been comfortable?", "r": ["Maybe around two thousand."]}, {"s": 8, "t": "Had the initial investment been lower, would it have made it easier to get the project started?", "r": ["Yes, it would."]}, {"s": 8, "t": "So, if I understand correctly, had the initial investment been [blank] with a monthly investment of [blank], it sounds like you would have had us go ahead and place you into the production schedule? Correct?", "r": ["Yes, correct."]}, {"s": 8, "t": "Here's what I would suggest: let's take this out a little bit longer with the idea that you could always pay it off early without any prepayment fees. So, if we were to look at that, instead of the $219 with your Initial Investment, that would bring everything down to only [blank]."}, {"s": 8, "t": "Ok, so here's what we will do next. I'll go ahead and get the agreement started for review, secure your investment approval and get your project on our schedule. This should only take a couple minutes."}, {"s": 8, "t": "Our banks typically do not negotiate when it comes to the initial investment. That said, if this is the only thing stopping you from getting your project started, I can go to bat for you to see if we can get an exception on the initial investment. Before I reach out, other than the initial investment, is there anything else preventing you from getting your project scheduled?", "r": ["Okay, that would help."]}, {"s": 8, "t": "Ok, so here's what we will do next. I'll go ahead and get the agreement started for review, secure your investment approval and get your project on our schedule. This should only take a couple minutes."}, {"s": 8, "t": "I have some good news. Because you are trusting Jacuzzi with your project and getting on our schedule, you have qualified for our Scheduling Rewards Program and we can offer you additional savings of $1,699 which brings the project to only $17,470 and only $199."}, {"s": 9, "t": "What made you feel comfortable moving forward today?", "r": ["You explained everything clearly."]}, {"s": 9, "t": "What are you most looking forward to with your new Jacuzzi Bath system?", "r": ["Not having to step over the tub."]}, {"s": 9, "t": "Who will you tell first about your new bath?", "r": ["My daughter."]}, {"s": 9, "t": "Welcome to the Jacuzzi family and thank you for putting your trust in Jacuzzi — and just as important, for putting your trust in me."}, {"s": 9, "t": "Before I get out of here, could I ask — what ultimately made you decide to move forward with Jacuzzi today?", "r": ["The warranty and the installers."]}, {"s": 9, "t": "So, it sounds like [blank]. And I'm getting the sense that having [blank] about your new bathroom is really important to you. How close am I?", "r": ["Yes, that's right."]}, {"s": 9, "t": "We covered a lot today — was I able to answer all your questions?", "r": ["Yes, you did."]}, {"s": 9, "t": "Great, so you have no other questions for me? If that were to change, know that we have a whole dedicated Client Care team available should you have any questions."}, {"s": 9, "t": "Was there anything we covered today that you feel Jacuzzi could do better for future clients we visit?", "r": ["No, you did great."]}, {"s": 9, "t": "I can tell you're excited about your new bath. Who's the first person you're going to tell about it?", "r": ["My daughter."]}, {"s": 9, "t": "What do you think their first question is going to be?", "r": ["How much it cost."]}, {"s": 9, "t": "Right, probably how much it was. If I had told you what the price was the moment I walked in the door, before you'd seen all the value you were getting, what do you think you would've told me?", "r": ["Yes, it does."]}, {"s": 9, "t": "That's right, exactly. So how do you think you'll handle it when they ask?", "r": ["I'll tell her it was worth it."]}, {"s": 9, "t": "You could tell them it's not just a tub, it's the lifetime warranty, the install, the funding, and the fact it's done in as little as a day."}, {"s": 9, "t": "Before I go, I want you to know you made a great decision today. You didn't just pick a new bath. You took care of [blank], and that's going to make a difference every single day."}, {"s": 9, "t": "It's normal to feel a little nervous after making a big decision. Most of my clients do. That usually just means it matters to you. Remember, you're not on your own with this. I'm here, our office is here, and you're covered by [blank] for years to come."}, {"s": 9, "t": "You can relax now. The hard part, making the decision, is done. From here, we take care of everything."}, {"s": 9, "t": "I've really enjoyed meeting you both. It's families like yours that make this job fun. I'm excited for you to see it all come together."}, {"s": 9, "t": "I completely understand. This is a real investment, and it makes sense to feel sure about it. Can I ask what's on your mind? Is it the total price, the monthly payment, or wanting to know you're getting the best value?", "r": ["Mostly the monthly payment."]}, {"s": 9, "t": "When you compare bids, make sure you're comparing the same things. Your price includes the design, the materials, installation by our trained team, and our warranty. Many lower bids leave some of that out, or those costs show up later."}, {"s": 9, "t": "Earlier, we talked about why getting three bids doesn't really help in this industry. Only about 30% of homeowners are happy with how their remodel turns out, and you saw that firsthand with your kitchen. Price alone doesn't decide whether a remodel goes well. What matters is choosing a company that can answer three questions:"}, {"s": 9, "t": "Let's look at those together. When we went through the design, you told me [blank] was the reason you wanted to do this. You agreed that the [blank] take care of that. Is that still true?", "r": ["Yes, it's still true."]}, {"s": 9, "t": "You also said the [blank] gave you peace of mind, especially after what happened with your kitchen. Do you still feel that way?", "r": ["Yes, I do."]}, {"s": 9, "t": "And you liked that our own trained installers do the work, so you aren't left wondering who will show up. Still true?", "r": ["Yes, still true."]}, {"s": 9, "t": "So we've covered the right product, the protection, and the installation, which are the three things that decide whether a remodel goes well. Is there anything else on your mind, or do you feel good about moving forward?", "r": ["I feel good about it."]}, {"s": 9, "t": "Before I go, I want you to know you made a great decision today. You didn't just pick a new bath. You took care of [blank], and that's going to make a difference every single day."}, {"s": 9, "t": "It's normal to feel a little nervous after making a big decision. Most of my clients do. That usually just means it matters to you. Remember, you're not on your own with this. I'm here, our office is here, and you're covered by [blank] for years to come."}, {"s": 9, "t": "You can relax now. The hard part, making the decision, is done. From here, we take care of everything."}, {"s": 9, "t": "I've really enjoyed meeting you both. It's families like yours that make this job fun. I'm excited for you to see it all come together."}]</script>
+<script>// JBRx Script Trainer: word-for-word practice for the regular script (Nov 17 Word-for-Word Script Guide).
+// Free: the browser hears the rep and speaks the customer. Optional: a relay URL writes the report's coaching note.
+const RELAY_URL = ''   // set when Richard's drop box relay is ready; empty = the drill is written on the device
+const SCRIPT = window.SCRIPT
+const STEPS = ['', 'Entry', 'Needs Assessment', 'Inspection', 'Company Story', 'Price Condition / Options', 'Product, Installation and Design', 'Pre-Close', 'Price Reveal and Close', 'After the Close']
+const STEP_WORDS = [null,
+  /\b(door|door ?knock|knock|entry|greeting|front door|beginning|start of the appointment)\b/,
+  /\b(needs?( assessment)?|discovery|questions|survey)\b/,
+  /\b(inspection|inspect|bathroom|tub walk|call to action)\b/,
+  /\b(company( story)?|industry truths|history)\b/,
+  /\b(price condition|options|kelley|blue book)\b/,
+  /\b(product|installation|install|design|demo)\b/,
+  /\b(pre ?close|pre-close)\b/,
+  /\b(price reveal|price|close|closing|payment|funding|rollout)\b/,
+  /\b(after (the )?close|after close|concerns|wrap ?up|the end)\b/]
+const $ = id => document.getElementById(id)
+const store = { get(k, d) { try { const v = localStorage.getItem('jbrxTrainer.' + k); return v ? JSON.parse(v) : d } catch { return d } },
+  set(k, v) { try { localStorage.setItem('jbrxTrainer.' + k, JSON.stringify(v)) } catch { /* private window */ } } }
+
+// ---------- words ----------
+const NUM = { '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four', '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine', '10': 'ten', '20': 'twenty', '30': 'thirty', '100': 'hundred' }
+const norm = w => { w = w.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, ''); return NUM[w] ?? w }
+const isSlot = w => /^\[.*\]$/.test(w)
+// Display tokens of a line: words, with [placeholders] kept as one token.
+function tokens(text) { const out = []; const re = /\[[^\]]*\]|[^\s]+/g; let m; while ((m = re.exec(text))) out.push(m[0]); return out }
+function keyOf(tok) { return isSlot(tok) ? null : norm(tok) }
+
+// ---------- state ----------
+let plan = null, idx = 0, heardWords = [], lineStart = 0, results = [], listening = false, rec = null, speaking = false, lastHeardAt = 0, finished = false, quietTimer = null
+let mastery = store.get('mastery', {})   // line number -> 0 (full line) .. 4 (no cue)
+
+// ---------- screens ----------
+function show(id) { for (const s of ['scrStart', 'scrPick', 'scrPlay', 'scrWait', 'scrReport']) $(s).hidden = s !== id; window.scrollTo(0, 0) }
+
+// ---------- speech in ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition
+let onWords = null
+function startRec() {
+  if (!SR) return false
+  if (rec) return true
+  rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true
+  rec.onresult = e => { if (speaking) return; let txt = ''; for (let i = e.resultIndex; i < e.results.length; i++) txt += e.results[i][0].transcript + ' '; onWords?.(txt, e.results[e.results.length - 1].isFinal) }
+  rec.onend = () => { rec = null; if (listening) setTimeout(startRec, 150) }
+  rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { listening = false; micProblem() } }
+  try { rec.start() } catch { /* already started */ }
+  return true
+}
+function stopRec() { listening = false; try { rec?.abort() } catch { /* none */ } rec = null }
+function micProblem() { $('micNote').hidden = false }
+window.__say = (txt, fin = true) => onWords?.(txt, fin)   // test hook
+
+// ---------- speech out ----------
+function say(text) {
+  return new Promise(done => {
+    if (!('speechSynthesis' in window)) { $('custLine').textContent = text; return setTimeout(done, 1200) }
+    speaking = true; try { rec?.abort() } catch { /* none */ }
+    const u = new SpeechSynthesisUtterance(text); u.rate = 1.02
+    const v = speechSynthesis.getVoices().find(v => /en(-|_)US/i.test(v.lang) && /female|samantha|zira|jenny|aria/i.test(v.name)) || speechSynthesis.getVoices().find(v => /en(-|_)US/i.test(v.lang))
+    if (v) u.voice = v
+    const end = () => { speaking = false; if (listening) startRec(); done() }
+    u.onend = end; u.onerror = end
+    try { speechSynthesis.cancel(); speechSynthesis.speak(u) } catch { end() }
+    setTimeout(() => { if (speaking) end() }, 9000)
+  })
+}
+
+// ---------- choosing the part ----------
+function parsePick(raw) {
+  const s = ' ' + raw.toLowerCase() + ' '
+  if (/\b(full|whole|entire|everything|all of it|start to finish)\b/.test(s)) return { from: 1, to: 9, endBefore: false }
+  const hits = []
+  for (let k = 1; k <= 9; k++) { const m = s.match(STEP_WORDS[k]); if (m) hits.push([m.index, k]) }
+  hits.sort((a, b) => a[0] - b[0])
+  if (!hits.length) return null
+  if (hits.length === 1) return { from: hits[0][1], to: hits[0][1], endBefore: false }
+  const from = hits[0][1], to = hits[hits.length - 1][1]
+  const before = /\b(beginning|start) of\b[^.]*$/.test(s.slice(0, hits[hits.length - 1][0] + 1)) || /\b(up to|until|before)\b/.test(s)
+  return { from: Math.min(from, to), to: Math.max(from, to), endBefore: before && to > from }
+}
+function buildPlan(p) {
+  const material = Math.random() < 0.5 ? 'fiber' : 'tile', moisture = Math.random() < 0.5 ? 'normal' : 'elevated'
+  const lines = []
+  SCRIPT.forEach((l, n) => {
+    if (l.s < p.from || l.s > p.to) return
+    if (p.endBefore && l.s === p.to) return
+    if (l.c && l.c !== material && l.c !== moisture) return
+    lines.push(n)
+  })
+  const label = p.from === 1 && p.to === 9 && !p.endBefore ? 'Full role play'
+    : p.from === p.to ? STEPS[p.from]
+    : `${STEPS[p.from]} to ${p.endBefore ? 'the start of ' : ''}${STEPS[p.to]}`
+  return { ...p, lines, label, material, moisture }
+}
+
+// ---------- matching one line ----------
+// How much of the line has been said in order: the line's words matched in sequence against what was heard (a few words may be skipped).
+function matchLine(lineToks, heard) {
+  const keys = lineToks.map(keyOf)
+  const got = new Array(keys.length).fill(false)
+  let h = 0
+  for (let k = 0; k < keys.length; k++) {
+    if (keys[k] === null) { got[k] = true; continue }
+    if (!keys[k]) { got[k] = true; continue }
+    for (let j = h; j < Math.min(heard.length, h + 6); j++) if (heard[j] === keys[k]) { got[k] = true; h = j + 1; break }
+  }
+  const real = keys.filter(k => k).length || 1
+  const said = keys.filter((k, i) => k && got[i]).length
+  const tail = keys.map((k, i) => [k, i]).filter(([k]) => k).slice(-2).every(([, i]) => got[i])
+  return { got, score: said / real, tail }
+}
+
+// ---------- the role play ----------
+function begin(p) {
+  plan = buildPlan(p); idx = 0; results = []; finished = false
+  heardWords = []; $('cust').hidden = true; $('custLine').textContent = ''
+  $('playLabel').textContent = plan.label
+  show('scrPlay'); listening = true
+  if (!startRec()) micProblem()
+  renderLine()
+}
+function lineLevel(n) { return mastery[n] ?? 0 }
+function cueCount(n, len) { const lv = lineLevel(n); return lv >= 4 ? 0 : lv === 3 ? Math.min(3, len) : Math.ceil(len * [1, 0.66, 0.4][lv]) }
+function renderLine(got) {
+  const n = plan.lines[idx], l = SCRIPT[n], toks = tokens(l.t)
+  const show = cueCount(n, toks.length)
+  $('stepTag').textContent = `Step ${l.s} · ${STEPS[l.s]}`
+  $('posTag').textContent = `Line ${idx + 1} of ${plan.lines.length}`
+  $('cueTag').textContent = ['Full line', 'Most of the line', 'Half the line', 'First words only', 'No cue: say it from memory'][lineLevel(n)]
+  const box = $('lineText'); box.textContent = ''
+  toks.forEach((tk, i) => {
+    const s = document.createElement('span'); s.textContent = tk + ' '
+    const said = got?.[i]
+    if (i >= show && !said) { s.className = 'hid'; s.textContent = '·'.repeat(Math.min(6, tk.length)) + ' ' }
+    else if (said) s.className = isSlot(tk) ? 'slot said' : 'said'
+    else if (isSlot(tk)) s.className = 'slot'
+    box.appendChild(s)
+  })
+  if (show === 0 && !got?.some(Boolean)) { box.textContent = ''; const s = document.createElement('span'); s.className = 'nocue'; s.textContent = 'Say the next line from memory'; box.appendChild(s) }
+  $('afterTag').hidden = !l.r
+  $('progress').style.width = `${Math.round(idx / plan.lines.length * 100)}%`
+}
+function heard(txt, fin) {
+  if (!plan || finished || speaking) return
+  const words = txt.split(/\s+/).map(norm).filter(Boolean)
+  if (!words.length) return
+  lastHeardAt = Date.now()
+  const live = fin ? (heardWords = heardWords.concat(words), heardWords) : heardWords.concat(words)
+  const n = plan.lines[idx], toks = tokens(SCRIPT[n].t)
+  const m = matchLine(toks, live)
+  renderLine(m.got)
+  clearTimeout(quietTimer)
+  if (m.score >= 0.9 && m.tail) return lineDone(m, toks)
+  // He stopped: a mostly-said line counts after 1.6 s of quiet; a garbled one after 3 s (scored low, so it comes back with more words).
+  if (fin && m.score >= 0.3) quietTimer = setTimeout(() => { if (plan && plan.lines[idx] === n && !speaking) lineDone(matchLine(toks, heardWords), toks) }, m.score >= 0.6 ? 1600 : 3000)
+}
+onWords = heard
+async function lineDone(m, toks, skipped = false) {
+  clearTimeout(quietTimer)
+  const n = plan.lines[idx], l = SCRIPT[n]
+  const clean = t => t.replace(/^[^A-Za-z0-9$]+|[^A-Za-z0-9%]+$/g, '')
+  const missed = toks.filter((t, i) => !m.got[i] && !isSlot(t)).map(clean).filter(Boolean)
+  results.push({ n, s: l.s, score: skipped ? 0 : m.score, missed: skipped ? toks.filter(t => !isSlot(t)).map(clean) : missed, skipped })
+  const lv = lineLevel(n)
+  mastery[n] = skipped || m.score < 0.8 ? Math.max(0, lv - 1) : m.score >= 0.95 ? Math.min(4, lv + 1) : lv
+  store.set('mastery', mastery)
+  heardWords = []
+  if (l.r) { const r = l.r[Math.floor(Math.random() * l.r.length)]; $('custLine').textContent = '“' + r + '”'; $('cust').hidden = false; await say(r) }
+  else $('cust').hidden = true
+  idx++
+  if (idx >= plan.lines.length) return finish()
+  renderLine()
+}
+// Stuck with no cue: show the whole line again; that line steps back two levels.
+function showLine() { const n = plan.lines[idx]; mastery[n] = Math.max(0, lineLevel(n) - 2); store.set('mastery', mastery); renderLine(matchLine(tokens(SCRIPT[n].t), heardWords).got) }
+function skipLine() { const n = plan.lines[idx]; lineDone({ got: [], score: 0 }, tokens(SCRIPT[n].t), true) }
+
+// ---------- report ----------
+function finish() {
+  // Ended mid-line: the words he got out on that line still count.
+  if (plan && idx < plan.lines.length && heardWords.length) { const n = plan.lines[idx], toks = tokens(SCRIPT[n].t), m = matchLine(toks, heardWords); results.push({ n, s: SCRIPT[n].s, score: m.score, missed: toks.filter((t, i) => !m.got[i] && !isSlot(t)), skipped: false }) }
+  finished = true; stopRec(); speechSynthesis?.cancel()
+  show('scrWait')
+  setTimeout(writeReport, 900)
+}
+async function writeReport() {
+  const done = results.length
+  const overall = done ? Math.round(results.reduce((a, r) => a + r.score, 0) / done * 100) : 0
+  const bySteps = {}
+  for (const r of results) (bySteps[r.s] ??= []).push(r.score)
+  const steps = Object.entries(bySteps).map(([s, xs]) => ({ s: +s, pct: Math.round(xs.reduce((a, b) => a + b, 0) / xs.length * 100), n: xs.length }))
+  const worst = [...results].filter(r => r.score < 0.95).sort((a, b) => a.score - b.score).slice(0, 5)
+  $('repLabel').textContent = plan.label + (done < plan.lines.length ? ` (ended at line ${done} of ${plan.lines.length})` : '')
+  $('repScore').textContent = `${overall}%`
+  const st = $('repSteps'); st.textContent = ''
+  for (const x of steps) {
+    const row = document.createElement('div'); row.className = 'srow'
+    row.innerHTML = `<div class="sname"></div><div class="spct"></div><div class="sbar"><i></i></div>`
+    row.querySelector('.sname').textContent = `Step ${x.s} · ${STEPS[x.s]}`
+    row.querySelector('.spct').textContent = `${x.pct}%`
+    const bar = row.querySelector('i'); bar.style.width = x.pct + '%'; bar.className = x.pct >= 90 ? 'g' : x.pct >= 75 ? 'y' : 'r'
+    st.appendChild(row)
+  }
+  const weakest = steps.slice().sort((a, b) => a.pct - b.pct)[0]
+  $('repWeak').textContent = weakest ? `Step ${weakest.s} · ${STEPS[weakest.s]} (${weakest.pct}%)` : '—'
+  $('repWeakRow').hidden = steps.length < 2
+  const ml = $('repMissed'); ml.textContent = ''
+  if (!worst.length) { const li = document.createElement('li'); li.textContent = 'Every line was word for word. Nice work.'; ml.appendChild(li) }
+  for (const r of worst) {
+    const li = document.createElement('li'); const line = SCRIPT[r.n].t
+    const b = document.createElement('div'); b.className = 'mline'; b.textContent = `“${line}”`
+    const w = document.createElement('div'); w.className = 'mwords'; w.textContent = r.skipped ? 'Skipped' : `Missed: ${r.missed.slice(0, 12).join(' ')}`
+    li.appendChild(b); li.appendChild(w); ml.appendChild(li)
+  }
+  const drill = localDrill(worst)
+  $('repDrill').textContent = drill
+  show('scrReport')
+  const hist = store.get('history', []); hist.push({ at: Date.now(), label: plan.label, pct: overall }); store.set('history', hist.slice(-50))
+  if (RELAY_URL && worst.length) {
+    $('repDrill').textContent = drill + '\n\nWriting your coaching note…'
+    try {
+      const r = await fetch(RELAY_URL, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ action: 'trainer', part: plan.label, overall, steps: steps.map(x => `Step ${x.s} ${STEPS[x.s]}: ${x.pct}%`), missed: worst.map(r => ({ line: SCRIPT[r.n].t, missed: r.missed.join(' ') })) }) })
+      const j = await r.json(); $('repDrill').textContent = j.ok && j.text ? j.text : drill
+    } catch { $('repDrill').textContent = drill }
+  }
+}
+function localDrill(worst) {
+  if (!worst.length) return 'Run this part again with fewer cues. Lines you said word for word will show fewer words next time.'
+  const r = worst[0], l = SCRIPT[r.n]
+  const first = r.missed.slice(0, 6).join(' ')
+  return `Before the next round: say this line out loud three times, word for word, looking at it once and then from memory.\n\n“${l.t}”${first && !r.skipped ? `\n\nThe words that slipped: ${first}` : ''}`
+}
+
+// ---------- start ----------
+function askPart() {
+  show('scrPick'); $('pickHeard').textContent = 'Listening…'
+  listening = true
+  onWords = (txt, fin) => {
+    $('pickHeard').textContent = '“' + txt.trim() + '”'
+    if (!fin) return
+    const p = parsePick(txt)
+    if (!p) { $('pickHeard').textContent = `“${txt.trim()}”: I didn't catch a part. Try "full role play" or "just the inspection".`; return }
+    stopRec(); onWords = heard; begin(p)
+  }
+  if (!startRec()) micProblem()
+}
+function pickButton(p) { stopRec(); onWords = heard; begin(p) }
+document.addEventListener('DOMContentLoaded', () => {
+  $('btnStart').onclick = askPart
+  $('btnEnd').onclick = () => finish()
+  $('btnSkip').onclick = skipLine
+  $('btnShow').onclick = showLine
+  $('btnAgain').onclick = () => { onWords = heard; begin({ from: plan.from, to: plan.to, endBefore: plan.endBefore }) }
+  $('btnNew').onclick = () => { plan = null; show('scrStart') }
+  const pick = $('pickList')
+  pick.appendChild(Object.assign(document.createElement('button'), { textContent: 'Full role play', onclick: () => pickButton({ from: 1, to: 9 }) }))
+  for (let k = 1; k <= 9; k++) pick.appendChild(Object.assign(document.createElement('button'), { textContent: `${k}. ${STEPS[k]}`, onclick: () => pickButton({ from: k, to: k }) }))
+  if (!SR) $('micNote').hidden = false
+  const hist = store.get('history', [])
+  if (hist.length) $('lastRound').textContent = `Last round: ${hist[hist.length - 1].label}, ${hist[hist.length - 1].pct}% word for word`
+  if ('speechSynthesis' in window) speechSynthesis.getVoices()
+  show('scrStart')
+})
+window.__trainer = { parsePick, buildPlan, matchLine, tokens, get state() { return { idx, plan, results, mastery } } }
+</script>
+</body></html>
