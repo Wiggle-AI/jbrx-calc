@@ -1008,7 +1008,7 @@ window.__trainer = { parsePick, buildPlan, matchLine, tokens, get state() { retu
 // Dec 5 night: a phone kept showing the old trainer for up to 10 minutes after an update (GitHub Pages lets the browser keep a
 // copy that long). On open, and whenever the tab comes back, compare with the live page and reload if it changed.
 (function () {
-  const mine = 'build-2026-12-10-0815'
+  const mine = 'build-2026-12-10-0835'
   async function check() {
     try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text()
       const m = t.match(/build-\d{4}-\d{2}-\d{2}-\d{4}/); const idle = !document.getElementById('scrStart').hidden   // only from the start page: never mid-round, never while a report is up
@@ -1018,7 +1018,15 @@ window.__trainer = { parsePick, buildPlan, matchLine, tokens, get state() { retu
   // Same drop box action as round stats; part says "Opened (home-screen app)" or "Opened (browser)". Test runs never count.
   try {
     if (!(navigator.webdriver || location.protocol === 'file:' || location.hostname === 'localhost')) {
-      const today = new Date().toISOString().slice(0, 10)
+      // Dec 10 (Richard): one Opened row per device per Pacific-time window: 6 AM-noon, noon-4 PM, 4 PM-6 AM (counts as the day it started).
+      let today = new Date().toISOString().slice(0, 10)
+      try {
+        const f = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
+        const at = (d) => Object.fromEntries(f.formatToParts(d).map(x => [x.type, x.value]))
+        let q = at(new Date()); const h = +q.hour % 24
+        if (h < 6) q = at(new Date(Date.now() - 7 * 3600e3))
+        today = q.year + '-' + q.month + '-' + q.day + (h < 6 || h >= 16 ? '-evening' : h < 12 ? '-morning' : '-midday')
+      } catch { /* old browser: one row per UTC day, as before */ }
       if (store.get('openedOn', '') !== today) {
         store.set('openedOn', today)
         let dev = store.get('device', ''); if (!dev) { dev = Math.random().toString(36).slice(2, 10); store.set('device', dev) }
