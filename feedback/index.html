@@ -43,6 +43,7 @@ button:hover{background:#1b3d58}button:disabled{opacity:.6;cursor:default}
 @media(max-width:600px){:root{--pad:20px}body{padding:0;background:var(--paper)}.sheet{border-radius:0}
 header{padding:20px var(--pad)}header img{width:136px}h1{font-size:20px}h1 br{display:inline}main{padding:24px var(--pad)}
 .w{grid-template-columns:repeat(2,minmax(0,1fr))}.opt span{font-size:15px;gap:10px;padding:0 12px}.p .opt span{padding:0 8px;gap:7px;justify-content:center}}
+@media(max-width:600px){.im{grid-template-columns:1fr}.p .opt span{padding:0 4px;gap:6px;font-size:14px}.p .opt i{width:19px;height:19px}}
 @media(max-width:350px){:root{--pad:16px}.opt span{padding:0 9px;gap:7px;font-size:14px}}
 @media(min-width:601px){h1 br{display:none}}
 </style></head><body>
@@ -59,21 +60,17 @@ header{padding:20px var(--pad)}header img{width:136px}h1{font-size:20px}h1 br{di
 <div class="f g g2">
 <div><label class="lab" for="market">Market</label><input type="text" id="market" maxlength="100"></div>
 <div><label class="lab" for="date">Date</label><input type="date" id="date"></div></div>
-<fieldset class="f"><legend>Where it applies <span>(pick all that fit)</span></legend><div class="g g3 w">
-<label class="opt"><input type="checkbox" name="where" value="In the home"><span><i></i>In the home</span></label>
-<label class="opt"><input type="checkbox" name="where" value="Leads"><span><i></i>Leads</span></label>
-<label class="opt"><input type="checkbox" name="where" value="Scheduling"><span><i></i>Scheduling</span></label>
-<label class="opt"><input type="checkbox" name="where" value="Pricing"><span><i></i>Pricing</span></label>
-<label class="opt"><input type="checkbox" name="where" value="Paperwork"><span><i></i>Paperwork</span></label>
-<label class="opt"><input type="checkbox" name="where" value="Product"><span><i></i>Product</span></label>
-<label class="opt"><input type="checkbox" name="where" value="Installation"><span><i></i>Installation</span></label>
-<label class="opt"><input type="checkbox" name="where" value="Training"><span><i></i>Training</span></label>
-<label class="opt"><input type="checkbox" name="where" value="Apps"><span><i></i>Apps</span></label>
-<label class="opt"><input type="checkbox" name="where" value="Process"><span><i></i>Process</span></label>
-<label class="opt"><input type="checkbox" name="where" value="Policy"><span><i></i>Policy</span></label>
-<label class="opt"><input type="checkbox" name="where" value="Other"><span><i></i>Other</span></label></div>
-<div class="sub" id="ow" hidden><input type="text" id="other" aria-label="Where else it applies" placeholder="Where else?" maxlength="200"></div></fieldset>
+<fieldset class="f"><legend>Where it applies</legend><div class="g g3 p">
+<label class="opt"><input type="radio" name="where" value="Process"><span><i></i>Process</span></label>
+<label class="opt"><input type="radio" name="where" value="Policy"><span><i></i>Policy</span></label>
+<label class="opt"><input type="radio" name="where" value="Procedure"><span><i></i>Procedure</span></label></div></fieldset>
 <div class="f"><label class="lab" for="issue">Issue or challenge</label><textarea id="issue" maxlength="4000"></textarea></div>
+<fieldset class="f"><legend>What it affects <span>(pick all that fit)</span></legend><div class="g g2 im">
+<label class="opt"><input type="checkbox" name="impact" value="Customer experience"><span><i></i>Customer experience</span></label>
+<label class="opt"><input type="checkbox" name="impact" value="Designer productivity"><span><i></i>Designer productivity</span></label>
+<label class="opt"><input type="checkbox" name="impact" value="Revenue"><span><i></i>Revenue</span></label>
+<label class="opt"><input type="checkbox" name="impact" value="Operational efficiency"><span><i></i>Operational efficiency</span></label></div></fieldset>
+<div class="f"><label class="lab" for="cause">Root cause <span>(optional)</span></label><textarea id="cause" maxlength="4000"></textarea></div>
 <div class="f"><label class="lab" for="fix">Your proposed solution</label><textarea id="fix" maxlength="4000"></textarea></div>
 <fieldset class="f"><legend>Priority</legend><div class="g g3 p">
 <label class="opt"><input type="radio" name="pri" value="High"><span><i></i>High</span></label>
@@ -88,15 +85,14 @@ header{padding:20px var(--pad)}header img{width:136px}h1{font-size:20px}h1 br{di
 <p class="foot">Designers’ Council · Internal use</p>
 </main></div>
 <script>
-const FORM={"url": "https://docs.google.com/forms/d/e/1FAIpQLScOM1pKjMZTOzePAYIuymtrab9h-eSrIZv_U5xL1PpJIbs2cQ/formResponse", "f": {"from": "entry.938317804", "market": "entry.666992579", "date": "entry.695263608", "where": "entry.321975096", "issue": "entry.1937075064", "fix": "entry.368780776", "priority": "entry.608707669"}};
+const FORM={"url": "https://docs.google.com/forms/d/e/1FAIpQLScOM1pKjMZTOzePAYIuymtrab9h-eSrIZv_U5xL1PpJIbs2cQ/formResponse", "f": {"from": "entry.938317804", "market": "entry.666992579", "date": "entry.695263608", "where": "entry.321975096", "issue": "entry.1937075064", "fix": "entry.368780776", "priority": "entry.608707669", "impact": "entry.1022466333", "cause": "entry.1444038959"}};
 const $=i=>document.getElementById(i),form=$('form');
 function today(){const d=new Date();$('date').value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 today();
 const pick=n=>[...form.querySelectorAll(`[name=${n}]:checked`)].map(x=>x.value).join(', ');
 function clear(el){el.classList.remove('bad');el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');const m=$(el.id+'-e');if(m)m.remove()}
-function sync(){const n=pick('who')==='name';$('nm').hidden=!n;$('anonhint').hidden=n;if(!n){$('name').value='';clear($('name'))}
- const o=form.querySelector('[value=Other]').checked;$('ow').hidden=!o;if(!o)$('other').value=''}
-form.addEventListener('change',e=>{sync();if(e.target.value==='name')$('name').focus();if(e.target.value==='Other'&&e.target.checked)$('other').focus()});
+function sync(){const n=pick('who')==='name';$('nm').hidden=!n;$('anonhint').hidden=n;if(!n){$('name').value='';clear($('name'))}}
+form.addEventListener('change',e=>{sync();if(e.target.value==='name')$('name').focus()});
 form.addEventListener('input',e=>{if(e.target.id)clear(e.target)});
 form.addEventListener('submit',async e=>{e.preventDefault();$('neterr').hidden=true;
  const need=[['market','Enter your market.'],['issue','Describe the issue.'],['fix','Add at least one proposed solution.']];
@@ -104,7 +100,7 @@ form.addEventListener('submit',async e=>{e.preventDefault();$('neterr').hidden=t
  let first;need.forEach(([i,t])=>{const el=$(i);clear(el);if(!el.value.trim()){first=first||el;el.classList.add('bad');el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',i+'-e');const p=document.createElement('p');p.className='err';p.id=i+'-e';p.textContent=t;el.after(p)}});
  if(first){first.focus();return}
  const v=i=>$(i).value.trim(),named=pick('who')==='name';
- const a={from:named?v('name'):'Anonymous',market:v('market'),date:v('date'),where:pick('where')+(v('other')?': '+v('other'):''),issue:v('issue'),fix:v('fix'),priority:pick('pri')};
+ const a={from:named?v('name'):'Anonymous',market:v('market'),date:v('date'),where:pick('where'),impact:pick('impact'),cause:v('cause'),issue:v('issue'),fix:v('fix'),priority:pick('pri')};
  const b=new URLSearchParams();for(const k in a)b.append(FORM.f[k],a[k]);
  $('send').disabled=true;$('send').textContent='Sending…';
  try{await fetch(FORM.url,{method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',body:b});
