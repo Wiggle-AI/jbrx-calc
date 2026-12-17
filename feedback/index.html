@@ -33,6 +33,7 @@ textarea{height:128px;padding:14px 16px;resize:none}
 .opt input:checked+span i::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 input:focus-visible,textarea:focus-visible,button:focus-visible,.opt input:focus-visible+span{outline:3px solid var(--teal);outline-offset:2px}
 .hint{margin:8px 0 0;font-size:15px;color:var(--body)}.sub{margin-top:16px}
+.cnt{margin:6px 0 0;font-size:13px;line-height:18px;text-align:right;color:var(--slate)}.cnt.full{color:var(--err);font-weight:600}
 .rule{border-left:6px solid var(--gold);padding:0 0 0 16px;margin:0 0 28px;font-size:15px;color:var(--body)}.rule b{color:var(--navy)}
 .err{color:var(--err);font-weight:600;font-size:15px;margin:8px 0 0}.bad{border:2px solid var(--err)!important}
 button{display:block;width:100%;height:60px;font:800 18px/1 Inter,Arial,sans-serif;border:0;border-radius:var(--r);background:var(--navy);color:var(--aqua);cursor:pointer}
@@ -58,20 +59,20 @@ header{padding:20px var(--pad)}header img{width:136px}h1{font-size:20px}h1 br{di
 <p class="hint" id="anonhint">Your name is left off. Skip any details that would point to you.</p>
 <div class="sub" id="nm" hidden><input type="text" id="name" aria-label="Your name" placeholder="First and last name" autocomplete="name" maxlength="100"></div></fieldset>
 <div class="f g g2">
-<div><label class="lab" for="market">Market</label><input type="text" id="market" maxlength="100"></div>
+<div><label class="lab" for="market">Market</label><input type="text" id="market" maxlength="60"></div>
 <div><label class="lab" for="date">Date</label><input type="date" id="date"></div></div>
 <fieldset class="f"><legend>Where it applies</legend><div class="g g3 p">
 <label class="opt"><input type="radio" name="where" value="Process"><span><i></i>Process</span></label>
 <label class="opt"><input type="radio" name="where" value="Policy"><span><i></i>Policy</span></label>
 <label class="opt"><input type="radio" name="where" value="Procedure"><span><i></i>Procedure</span></label></div></fieldset>
-<div class="f"><label class="lab" for="issue">Issue or challenge</label><textarea id="issue" maxlength="4000"></textarea></div>
+<div class="f"><label class="lab" for="issue">Issue or challenge</label><textarea id="issue" maxlength="700" aria-describedby="issue-n"></textarea><p class="cnt" id="issue-n">0 of 700 characters</p></div>
 <fieldset class="f"><legend>What it affects <span>(pick all that fit)</span></legend><div class="g g2 im">
 <label class="opt"><input type="checkbox" name="impact" value="Customer experience"><span><i></i>Customer experience</span></label>
 <label class="opt"><input type="checkbox" name="impact" value="Designer productivity"><span><i></i>Designer productivity</span></label>
 <label class="opt"><input type="checkbox" name="impact" value="Revenue"><span><i></i>Revenue</span></label>
 <label class="opt"><input type="checkbox" name="impact" value="Operational efficiency"><span><i></i>Operational efficiency</span></label></div></fieldset>
-<div class="f"><label class="lab" for="cause">Root cause <span>(optional)</span></label><textarea id="cause" maxlength="4000"></textarea></div>
-<div class="f"><label class="lab" for="fix">Your proposed solution</label><textarea id="fix" maxlength="4000"></textarea></div>
+<div class="f"><label class="lab" for="cause">Root cause <span>(optional)</span></label><textarea id="cause" maxlength="700" aria-describedby="cause-n"></textarea><p class="cnt" id="cause-n">0 of 700 characters</p></div>
+<div class="f"><label class="lab" for="fix">Your proposed solution</label><textarea id="fix" maxlength="700" aria-describedby="fix-n"></textarea><p class="cnt" id="fix-n">0 of 700 characters</p></div>
 <fieldset class="f"><legend>Priority</legend><div class="g g3 p">
 <label class="opt"><input type="radio" name="pri" value="High"><span><i></i>High</span></label>
 <label class="opt"><input type="radio" name="pri" value="Medium"><span><i></i>Medium</span></label>
@@ -90,10 +91,11 @@ const $=i=>document.getElementById(i),form=$('form');
 function today(){const d=new Date();$('date').value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 today();
 const pick=n=>[...form.querySelectorAll(`[name=${n}]:checked`)].map(x=>x.value).join(', ');
-function clear(el){el.classList.remove('bad');el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');const m=$(el.id+'-e');if(m)m.remove()}
+function clear(el){el.classList.remove('bad');el.removeAttribute('aria-invalid');$(el.id+'-n')?el.setAttribute('aria-describedby',el.id+'-n'):el.removeAttribute('aria-describedby');const m=$(el.id+'-e');if(m)m.remove()}
 function sync(){const n=pick('who')==='name';$('nm').hidden=!n;$('anonhint').hidden=n;if(!n){$('name').value='';clear($('name'))}}
 form.addEventListener('change',e=>{sync();if(e.target.value==='name')$('name').focus()});
-form.addEventListener('input',e=>{if(e.target.id)clear(e.target)});
+const count=()=>['issue','cause','fix'].forEach(i=>{const n=$(i).value.length,c=$(i+'-n');c.textContent=n>=700?'700 of 700 characters. That is the limit.':n+' of 700 characters';c.classList.toggle('full',n>=700)});
+form.addEventListener('input',e=>{if(e.target.id)clear(e.target);count()});
 form.addEventListener('submit',async e=>{e.preventDefault();$('neterr').hidden=true;
  const need=[['market','Enter your market.'],['issue','Describe the issue.'],['fix','Add at least one proposed solution.']];
  if(pick('who')==='name')need.unshift(['name','Enter your name, or pick Anonymous.']);
@@ -108,5 +110,5 @@ form.addEventListener('submit',async e=>{e.preventDefault();$('neterr').hidden=t
   form.hidden=true;$('done').hidden=false;scrollTo(0,0);$('done').focus({preventScroll:true})}
  catch(x){$('neterr').hidden=false}
  $('send').disabled=false;$('send').textContent='Send feedback'});
-$('again').onclick=()=>{const m=$('market').value;form.reset();today();$('market').value=m;sync();$('done').hidden=true;form.hidden=false;scrollTo(0,0)};
+$('again').onclick=()=>{const m=$('market').value;form.reset();count();today();$('market').value=m;sync();$('done').hidden=true;form.hidden=false;scrollTo(0,0)};
 </script></body></html>
